@@ -1,0 +1,3221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LendBook Weekly — 4-Day Lending, Tally &amp; Bag Manager</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE RESET (100% INLINE, ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --slate-950: #020617;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --amber-800: #92400e;
+      --amber-700: #b45309;
+      --amber-200: #fde68a;
+      --amber-50: #fffbeb;
+      --indigo-800: #3730a3;
+      --indigo-700: #4338ca;
+      --indigo-200: #c7d2fe;
+      --indigo-50: #eef2ff;
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-200: #fecdd3;
+      --rose-50: #fff1f2;
+      --white: #ffffff;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #e2e8f0;
+      color: var(--slate-900);
+      font-size: 14px;
+      line-height: 1.4;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* =========================================================================
+       2. MOBILE-FIRST APP SHELL & STICKY HEADER / BOTTOM NAV
+       ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--slate-50);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.14);
+    }
+
+    @media (min-width: 520px) {
+      body { padding: 16px 0; }
+      .app-shell {
+        min-height: 840px;
+        max-height: 94vh;
+        border-radius: 28px;
+        overflow: hidden;
+        border: 1px solid var(--slate-300);
+      }
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--emerald-800), var(--emerald-900));
+      color: var(--white);
+      padding: 12px 14px;
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .menu-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .menu-btn:active { transform: scale(0.95); }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: #a7f3d0;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .sync-dot.ok { background: #34d399; }
+
+    .header-bag-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .header-bag-box {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .header-bag-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+    }
+
+    .header-bag-val {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 86px 12px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--white);
+      border-top: 1px solid var(--slate-200);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px 4px;
+      z-index: 30;
+    }
+
+    @media (min-width: 520px) {
+      .bottom-nav { position: absolute; }
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 10px;
+      color: var(--slate-500);
+      font-size: 10px;
+      font-weight: 700;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    .nav-btn.active {
+      color: var(--emerald-700);
+      background: var(--emerald-50);
+    }
+
+    /* =========================================================================
+       3. COMMON UI COMPONENTS (CARDS, BUTTONS, PILLS, TABLES, FORMS)
+       ========================================================================= */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card, .section { margin-top: 12px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-600);
+    }
+
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+    .btn-xs { padding: 4px 7px; font-size: 10px; border-radius: 7px; }
+    .btn-full { width: 100%; }
+
+    .btn-primary { background: var(--emerald-600); color: var(--white); }
+    .btn-primary:hover { background: var(--emerald-700); }
+    .btn-dark { background: var(--slate-900); color: var(--white); }
+    .btn-soft { background: var(--slate-100); color: var(--slate-800); border: 1px solid var(--slate-200); }
+    .btn-rose { background: var(--rose-50); color: var(--rose-700); border: 1px solid var(--rose-200); }
+    .btn-rose-solid { background: var(--rose-600); color: var(--white); }
+    .btn-indigo { background: var(--indigo-50); color: var(--indigo-700); border: 1px solid var(--indigo-200); }
+    .btn-amber { background: var(--amber-50); color: var(--amber-800); border: 1px solid var(--amber-200); }
+    .btn-green-soft { background: var(--emerald-50); color: var(--emerald-800); border: 1px solid var(--emerald-100); }
+
+    .pill-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pill-bar::-webkit-scrollbar { display: none; }
+
+    .pill {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--white);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill.active {
+      background: var(--slate-900);
+      color: var(--white);
+      border-color: var(--slate-900);
+    }
+
+    .pill-count {
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-size: 10px;
+      background: var(--slate-100);
+      color: var(--slate-600);
+    }
+
+    .pill.active .pill-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--white);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .badge-sun { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .badge-mon { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-tue { background: #faf5ff; color: #7e22ce; border-color: #e9d5ff; }
+    .badge-wed { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .badge-cash { background: var(--amber-50); color: var(--amber-800); border-color: var(--amber-200); }
+    .badge-online { background: var(--indigo-50); color: var(--indigo-700); border-color: var(--indigo-200); }
+    .badge-settled { background: var(--emerald-100); color: var(--emerald-800); }
+    .badge-active { background: #eff6ff; color: #1d4ed8; }
+    .badge-exp-daily { background: var(--rose-50); color: var(--rose-700); border-color: var(--rose-200); }
+    .badge-exp-house { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .badge-exp-borrow { background: #faf5ff; color: #7e22ce; border-color: #e9d5ff; }
+    .badge-exp-chit { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+    .badge-exp-invest { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-old { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .badge-account { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
+
+    .text-muted { color: var(--slate-500); }
+    .text-emerald { color: var(--emerald-700); }
+    .text-amber { color: var(--amber-700); }
+    .text-indigo { color: var(--indigo-700); }
+    .text-rose { color: var(--rose-600); }
+    .text-right { text-align: right; }
+    .font-bold { font-weight: 700; }
+    .font-extra { font-weight: 800; }
+    .text-xs { font-size: 11px; }
+    .text-sm { font-size: 12px; }
+    .text-lg { font-size: 17px; }
+    .text-xl { font-size: 22px; }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--slate-100);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald-600);
+      border-radius: 999px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    th {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--slate-100);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tfoot td {
+      background: var(--slate-900);
+      color: var(--white);
+      font-weight: 800;
+      border-bottom: none;
+    }
+
+    /* Forms */
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 4px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-900);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--emerald-600);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    .chip {
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--slate-200);
+    }
+
+    .chip:hover {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border-color: var(--emerald-100);
+    }
+
+    /* Modals, Confirm & Toast */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 520px) {
+      .overlay { position: absolute; }
+    }
+
+    .overlay.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      background: var(--white);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      background: var(--slate-300);
+      border-radius: 99px;
+      margin: 9px auto 2px auto;
+      flex-shrink: 0;
+    }
+
+    .sheet-head {
+      padding: 10px 16px 12px 16px;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .sheet-body {
+      padding: 14px 16px 20px 16px;
+      overflow-y: auto;
+    }
+
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    @media (min-width: 520px) {
+      .confirm-overlay { position: absolute; }
+    }
+
+    .confirm-overlay.open { display: flex; }
+
+    /* Left Slide-Out Navigation Drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      z-index: 55;
+      display: none;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    @media (min-width: 520px) {
+      .drawer-overlay { position: absolute; }
+    }
+
+    .drawer-overlay.open { display: flex; }
+
+    .drawer-panel {
+      width: 82%;
+      max-width: 310px;
+      background: var(--white);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow-y: auto;
+    }
+
+    .drawer-head {
+      background: linear-gradient(135deg, var(--emerald-800), var(--emerald-900));
+      color: var(--white);
+      padding: 18px 16px 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-list {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .drawer-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-800);
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      transition: background 0.15s;
+    }
+
+    .drawer-item:active { transform: scale(0.99); }
+
+    .drawer-item.featured {
+      background: linear-gradient(135deg, var(--emerald-50), #d1fae5);
+      border-color: #6ee7b7;
+      color: var(--emerald-900);
+    }
+
+    .drawer-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .drawer-item.featured .drawer-icon {
+      background: var(--emerald-600);
+      color: var(--white);
+    }
+
+    .drawer-divider {
+      margin: 10px 4px 4px 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--slate-200);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-400);
+    }
+
+    .drawer-placeholder {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--slate-50);
+      border: 1px dashed var(--slate-300);
+      color: var(--slate-500);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .confirm-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--white);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toast-root {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      z-index: 70;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (min-width: 520px) {
+      .toast-root { position: absolute; }
+    }
+
+    .toast {
+      background: var(--slate-900);
+      color: var(--white);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    .toast.error { background: #dc2626; border-color: #fca5a5; }
+    .toast.info { background: #1e293b; border-color: #94a3b8; }
+
+    /* Sample Banner */
+    .sample-banner {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--amber-800);
+      font-weight: 600;
+    }
+
+    /* Dark Summary Box */
+    .dark-card {
+      background: linear-gradient(135deg, var(--slate-900), var(--emerald-900));
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sub-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .tally-highlight {
+      background: var(--amber-50);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--slate-500);
+      font-size: 12px;
+    }
+
+    .list-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .list-item:last-child { border-bottom: none; }
+  </style>
+</head<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+  }
+</script>>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Top Header with Live Bag Balances -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <button class="menu-btn" onclick="openMenuDrawer()" aria-label="Open Menu">&#9776;</button>
+          <div>
+            <div class="brand-title">LendBook Weekly</div>
+            <div class="brand-sub">Sun – Wed &bull; Bag &amp; Weekly Tally</div>
+          </div>
+        </div>
+        <button class="sync-pill" onclick="switchTab('drive')">
+          <span id="hdr-sync-dot" class="sync-dot"></span>
+          <span id="hdr-sync-txt">Local</span>
+        </button>
+      </div>
+      <div class="header-bag-strip" onclick="switchTab('bag')" style="cursor:pointer;">
+        <div class="header-bag-box">
+          <div class="header-bag-label" style="color:#fde68a;">Cash Bag</div>
+          <div id="hdr-cash-bag" class="header-bag-val">₹0</div>
+        </div>
+        <div class="header-bag-box">
+          <div class="header-bag-label" style="color:#c7d2fe;">Online Bag</div>
+          <div id="hdr-online-bag" class="header-bag-val">₹0</div>
+        </div>
+        <div class="header-bag-box">
+          <div class="header-bag-label" style="color:#a7f3d0;">Total Bag</div>
+          <div id="hdr-total-bag" class="header-bag-val">₹0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Tab View -->
+    <main id="main-content" class="main-content"></main>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-tab="collect" onclick="switchTab('collect')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Collect</span>
+      </button>
+      <button class="nav-btn" data-tab="bag" onclick="switchTab('bag')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <span>Bag</span>
+      </button>
+      <button class="nav-btn" data-tab="loans" onclick="switchTab('loans')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span>Loans</span>
+      </button>
+      <button class="nav-btn" data-tab="summary" onclick="switchTab('summary')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Summary</span>
+      </button>
+      <button class="nav-btn" data-tab="drive" onclick="switchTab('drive')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+        </svg>
+        <span>Drive</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet Modal Container -->
+    <div id="modal-root" class="overlay"></div>
+
+    <!-- Left Slide-Out Menu Drawer Container -->
+    <div id="drawer-root" class="drawer-overlay"></div>
+
+    <!-- Custom Confirm Dialog Container -->
+    <div id="confirm-root" class="confirm-overlay"></div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-root" class="toast-root"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS, SAFE STORAGE FALLBACK & APPLICATION STATE
+       ========================================================================= */
+    const STORAGE_KEY = 'lendbook_weekly_v3_data';
+    const SETTINGS_KEY = 'lendbook_weekly_v3_settings';
+    const DRIVE_FILENAME = 'lendbook_weekly_backup.json';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+    const COLLECTION_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday'];
+    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const DAY_SHORT = { Sunday: 'Sun', Monday: 'Mon', Tuesday: 'Tue', Wednesday: 'Wed', Thursday: 'Thu', Friday: 'Fri', Saturday: 'Sat' };
+    const EXPENSE_CATEGORIES = {
+      daily: {
+        id: 'daily', label: 'Daily / Business Exp', short: 'Daily',
+        badgeClass: 'badge-exp-daily',
+        tags: ['Petrol', 'Tea/Snacks', 'Food', 'Recharge', 'Misc']
+      },
+      house: {
+        id: 'house', label: 'House Expense', short: 'House',
+        badgeClass: 'badge-exp-house',
+        tags: ['Groceries', 'House Bill', 'EB/Water', 'Rent', 'Household']
+      },
+      borrowed_interest: {
+        id: 'borrowed_interest', label: 'Borrowed Interest', short: 'Borrow Int.',
+        badgeClass: 'badge-exp-borrow',
+        tags: ['Borrowed Int.', 'Interest Paid', 'Monthly Int.']
+      },
+      chit: {
+        id: 'chit', label: 'Chit Payment', short: 'Chit Amt',
+        badgeClass: 'badge-exp-chit',
+        tags: ['Chit Amt', 'Weekly Chit', 'Monthly Chit']
+      },
+      investment: {
+        id: 'investment', label: 'Investment', short: 'Invest.',
+        badgeClass: 'badge-exp-invest',
+        tags: ['Gold', 'FD / RD', 'Stocks / MF', 'Savings', 'Property']
+      }
+    };
+    const EXPENSE_CAT_LIST = [
+      EXPENSE_CATEGORIES.daily,
+      EXPENSE_CATEGORIES.house,
+      EXPENSE_CATEGORIES.borrowed_interest,
+      EXPENSE_CATEGORIES.chit,
+      EXPENSE_CATEGORIES.investment
+    ];
+
+    function getExpCat(catId) {
+      return EXPENSE_CATEGORIES[catId] || EXPENSE_CATEGORIES.daily;
+    }
+
+    // In-memory fallback if localStorage is blocked in sandboxed iframes
+    const memStore = {};
+    function safeGetStorage(key) {
+      try { return window.localStorage.getItem(key); }
+      catch (e) { return memStore[key] || null; }
+    }
+    function safeSetStorage(key, value) {
+      memStore[key] = value;
+      try { window.localStorage.setItem(key, value); }
+      catch (e) { /* fallback to memStore silently */ }
+    }
+
+    let appData = {
+      openingBalance: { cash: 0, online: 0 },
+      loans: [],
+      collections: [],
+      expenses: [],
+      bagEntries: [],
+      isSampleData: false,
+      updatedAt: null
+    };
+
+    let appSettings = {
+      googleClientId: '',
+      lastSyncedAt: null
+    };
+
+    let driveTokenClient = null;
+    let driveAccessToken = null;
+    let driveBusy = false;
+
+    /* =========================================================================
+       2. DATE, CURRENCY & STRING HELPERS
+       ========================================================================= */
+    function toISODate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+
+    function todayISO() { return toISODate(new Date()); }
+
+    function parseISO(iso) {
+      if (!iso) return new Date();
+      const parts = String(iso).split('-').map(Number);
+      return new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1);
+    }
+
+    function addDays(iso, delta) {
+      const d = parseISO(iso);
+      d.setDate(d.getDate() + delta);
+      return toISODate(d);
+    }
+
+    function getDayName(iso) {
+      return DAY_NAMES[parseISO(iso).getDay()] || 'Sunday';
+    }
+
+    function getWeekStartISO(iso) {
+      const d = parseISO(iso);
+      d.setDate(d.getDate() - d.getDay()); // Sunday start
+      return toISODate(d);
+    }
+
+    function getDefaultCollectDay() {
+      const todayName = DAY_NAMES[new Date().getDay()];
+      return COLLECTION_DAYS.indexOf(todayName) >= 0 ? todayName : 'All';
+    }
+
+    function getISOForCurrentWeekDay(dayName) {
+      const idx = DAY_NAMES.indexOf(dayName);
+      if (idx < 0) return todayISO();
+      return addDays(getWeekStartISO(todayISO()), idx);
+    }
+
+    function formatINR(val) {
+      const n = Math.round(Number(val) || 0);
+      const sign = n < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(n).toLocaleString('en-IN');
+    }
+
+    function formatDateShort(iso) {
+      if (!iso) return '—';
+      return parseISO(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+    }
+
+    function formatDateFull(iso) {
+      if (!iso) return '—';
+      return parseISO(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function formatWeekRange(weekStartISO) {
+      return formatDateShort(weekStartISO) + ' – ' + formatDateShort(addDays(weekStartISO, 6));
+    }
+
+    function formatDateTime(isoStr) {
+      if (!isoStr) return 'Never';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return 'Never';
+      return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHTML(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function genId(prefix) {
+      return (prefix || 'id') + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    // UI State
+    let currentTab = 'collect';
+    let selectedCollectDay = getDefaultCollectDay();
+    let bagFilter = 'all';
+    let loansViewMode = 'table';
+    let loansSearch = '';
+    let loansStatusFilter = 'all';
+    let selectedWeekStartISO = getWeekStartISO(todayISO());
+    let summaryMode = 'week';
+    let portfolioStatusFilter = 'active';
+    let portfolioDayFilter = 'All';
+
+    /* =========================================================================
+       3. CORE ACCOUNTING: LOAN METRICS, MULTI-ACCOUNT & BAG LEDGER
+       ========================================================================= */
+    function getLoanMetrics(loan) {
+      const faceAmount = Number(loan.faceAmount) || 0;
+      const deduction = Number(loan.deduction) || 0;
+      const amountGiven = Math.max(0, faceAmount - deduction);
+      const totalRepayable = Number(loan.totalRepayable) || (faceAmount + Math.round(faceAmount * 0.20));
+      const interestTotal = Math.max(0, totalRepayable - faceAmount);
+      const weeks = Math.max(1, Number(loan.weeks) || 10);
+      const weeklyInstallment = Math.round(totalRepayable / weeks);
+
+      const loanCols = appData.collections
+        .filter(c => c.loanId === loan.id)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+      const openingPaid = loan.isExisting ? Math.max(0, Number(loan.openingPaid) || 0) : 0;
+      const cashCollected = loanCols.reduce((s, c) => s + (Number(c.cashAmount) || 0), 0);
+      const onlineCollected = loanCols.reduce((s, c) => s + (Number(c.onlineAmount) || 0), 0);
+      const totalCollected = openingPaid + cashCollected + onlineCollected;
+      const balanceRemaining = loan.status === 'settled' ? 0 : Math.max(0, totalRepayable - totalCollected);
+      const isSettled = loan.status === 'settled' || balanceRemaining <= 0;
+      const weeksPaid = weeklyInstallment > 0 ? Math.min(weeks, Math.floor(totalCollected / weeklyInstallment)) : 0;
+
+      const curWeek = getWeekStartISO(todayISO());
+      const collectedThisWeek = loanCols
+        .filter(c => getWeekStartISO(c.date) === curWeek)
+        .reduce((s, c) => s + (Number(c.cashAmount) || 0) + (Number(c.onlineAmount) || 0), 0);
+
+      return {
+        faceAmount, deduction, amountGiven, totalRepayable, interestTotal, weeks,
+        weeklyInstallment, openingPaid, cashCollected, onlineCollected, totalCollected,
+        balanceRemaining, isSettled, weeksPaid, collectedThisWeek, collections: loanCols
+      };
+    }
+
+    function buildBagLedger() {
+      const loanMap = {};
+      appData.loans.forEach(l => { loanMap[l.id] = l; });
+      const events = [];
+
+      // Manual Bag Entries (Outside Money, Withdrawals, Transfers)
+      (appData.bagEntries || []).forEach(b => {
+        const amt = Number(b.amount) || 0;
+        let cashDelta = 0, onlineDelta = 0, label = '', badge = '', sortOrder = 1;
+        if (b.type === 'outside_in') {
+          if (b.mode === 'Online') onlineDelta = amt; else cashDelta = amt;
+          label = 'Outside Money Added';
+          badge = 'outside';
+          sortOrder = 0;
+        } else if (b.type === 'withdraw_out') {
+          if (b.mode === 'Online') onlineDelta = -amt; else cashDelta = -amt;
+          label = 'Withdrawal';
+          badge = 'withdraw';
+          sortOrder = 4;
+        } else if (b.type === 'transfer') {
+          if (b.direction === 'online_to_cash') {
+            cashDelta = amt; onlineDelta = -amt;
+            label = 'Transfer (Online → Cash)';
+          } else {
+            cashDelta = -amt; onlineDelta = amt;
+            label = 'Transfer (Cash → Online)';
+          }
+          badge = 'transfer';
+          sortOrder = 3;
+        }
+        events.push({
+          id: b.id, source: 'bagEntry', date: b.date, sortOrder,
+          createdAt: b.createdAt || '', label, badge, notes: b.notes || '',
+          cashDelta, onlineDelta
+        });
+      });
+
+      // Collections (+)
+      (appData.collections || []).forEach(c => {
+        const cust = loanMap[c.loanId] ? loanMap[c.loanId].customerName : 'Customer';
+        events.push({
+          id: c.id, source: 'collection', date: c.date, sortOrder: 1,
+          createdAt: c.createdAt || '', label: 'Collected: ' + cust, badge: 'collection',
+          notes: c.notes || '',
+          cashDelta: Number(c.cashAmount) || 0,
+          onlineDelta: Number(c.onlineAmount) || 0
+        });
+      });
+
+      // Loans Given in Hand (-) — skip Old / Existing notebook loans so Bag is unaffected
+      (appData.loans || []).forEach(l => {
+        if (l.isExisting) return;
+        const given = Math.max(0, (Number(l.faceAmount) || 0) - (Number(l.deduction) || 0));
+        let cashDelta = 0, onlineDelta = 0;
+        if (l.givingMode === 'Split') {
+          cashDelta = -(Number(l.givingCash) || 0);
+          onlineDelta = -(Number(l.givingOnline) || 0);
+        } else if (l.givingMode === 'Online' || l.givingMode === 'Collection Online') {
+          onlineDelta = -given;
+        } else {
+          cashDelta = -given;
+        }
+        const srcTag = l.givingMode === 'Collection Cash' ? ' • From Col. Cash'
+          : l.givingMode === 'Collection Online' ? ' • From Col. Online'
+          : l.givingMode === 'Split' ? ' • Split' : '';
+        events.push({
+          id: l.id, source: 'loan', date: l.startDate, sortOrder: 2,
+          createdAt: l.createdAt || '', label: 'Loan Given: ' + l.customerName, badge: 'loan',
+          notes: 'Face ' + formatINR(l.faceAmount) + (l.deduction > 0 ? ' − Srv ' + formatINR(l.deduction) : '') + srcTag,
+          cashDelta, onlineDelta
+        });
+      });
+
+      // Daily Expenses (-)
+      (appData.expenses || []).forEach(e => {
+        const amt = Number(e.amount) || 0;
+        const cat = getExpCat(e.category);
+        events.push({
+          id: e.id, source: 'expense', date: e.date, sortOrder: 3,
+          createdAt: e.createdAt || '',
+          label: cat.short + ' Exp: ' + (e.notes || 'General'),
+          badge: 'expense',
+          expCategory: cat.id,
+          notes: cat.label + ' • ' + e.mode,
+          cashDelta: e.mode !== 'Online' ? -amt : 0,
+          onlineDelta: e.mode === 'Online' ? -amt : 0
+        });
+      });
+
+      events.sort((a, b) =>
+        (a.date || '').localeCompare(b.date || '') ||
+        a.sortOrder - b.sortOrder ||
+        (a.createdAt || '').localeCompare(b.createdAt || '')
+      );
+
+      let runCash = Number(appData.openingBalance && appData.openingBalance.cash) || 0;
+      let runOnline = Number(appData.openingBalance && appData.openingBalance.online) || 0;
+
+      const ledger = events.map(ev => {
+        runCash += ev.cashDelta;
+        runOnline += ev.onlineDelta;
+        return Object.assign({}, ev, { runningCash: runCash, runningOnline: runOnline });
+      });
+
+      return { ledger, cashBag: runCash, onlineBag: runOnline, totalBag: runCash + runOnline };
+    }
+
+    function getBagBalanceAsOf(isoDate, ledger) {
+      let cash = Number(appData.openingBalance && appData.openingBalance.cash) || 0;
+      let online = Number(appData.openingBalance && appData.openingBalance.online) || 0;
+      for (let i = 0; i < ledger.length; i++) {
+        if ((ledger[i].date || '') <= isoDate) {
+          cash = ledger[i].runningCash;
+          online = ledger[i].runningOnline;
+        } else {
+          break;
+        }
+      }
+      return { cash, online, total: cash + online };
+    }
+
+    /* =========================================================================
+       4. SAMPLE DATA & STORAGE LOAD/SAVE
+       ========================================================================= */
+    function createSampleData() {
+      const curSun = getWeekStartISO(todayISO());
+      const prevSun = addDays(curSun, -7);
+      const l1 = 'loan_s1', l2 = 'loan_s2', l3 = 'loan_s3', l4 = 'loan_s4';
+
+      return {
+        isSampleData: true,
+        updatedAt: new Date().toISOString(),
+        openingBalance: { cash: 30000, online: 20000 },
+        bagEntries: [
+          {
+            id: 'bag_s1', date: addDays(curSun, 1), type: 'outside_in', mode: 'Cash',
+            amount: 5000, notes: 'Outside personal cash added for Tuesday loans',
+            createdAt: new Date(Date.now() - 250000).toISOString()
+          }
+        ],
+        loans: [
+          {
+            id: l1, customerName: 'Ramesh Gowda', phone: '9845011223', collectionDay: 'Sunday',
+            startDate: prevSun, faceAmount: 10000, deduction: 200, amountGiven: 9800, givingMode: 'Cash',
+            totalRepayable: 12000, weeks: 10, notes: 'Vegetable stall — ₹1,200/wk', status: 'active',
+            createdAt: new Date(Date.now() - 700000).toISOString()
+          },
+          {
+            id: l2, customerName: 'Lakshmi Devi', phone: '9845099887', collectionDay: 'Monday',
+            startDate: addDays(prevSun, 1), faceAmount: 10000, deduction: 200, amountGiven: 9800, givingMode: 'Online',
+            totalRepayable: 12000, weeks: 10, notes: 'Flower shop — ₹1,200/wk via UPI', status: 'active',
+            createdAt: new Date(Date.now() - 600000).toISOString()
+          },
+          {
+            id: l3, customerName: 'Suresh Babu', phone: '9900123456', collectionDay: 'Tuesday',
+            startDate: addDays(curSun, 2), faceAmount: 10000, deduction: 200, amountGiven: 9800, givingMode: 'Cash',
+            totalRepayable: 12000, weeks: 10, notes: 'Tea shop — ₹1,200/wk', status: 'active',
+            createdAt: new Date(Date.now() - 500000).toISOString()
+          },
+          {
+            id: l4, customerName: 'Kavitha Rao', phone: '9740112299', collectionDay: 'Wednesday',
+            startDate: addDays(prevSun, 3), faceAmount: 10000, deduction: 200, amountGiven: 9800, givingMode: 'Online',
+            totalRepayable: 12000, weeks: 10, notes: 'Tailoring shop — ₹1,200/wk', status: 'active',
+            createdAt: new Date(Date.now() - 400000).toISOString()
+          }
+        ],
+        collections: [
+          { id: 'col_s1', loanId: l1, date: prevSun, cashAmount: 1200, onlineAmount: 0, notes: 'Wk 1 Cash', createdAt: new Date(Date.now() - 350000).toISOString() },
+          { id: 'col_s2', loanId: l2, date: addDays(prevSun, 1), cashAmount: 0, onlineAmount: 1200, notes: 'Wk 1 UPI', createdAt: new Date(Date.now() - 340000).toISOString() },
+          { id: 'col_s3', loanId: l4, date: addDays(prevSun, 3), cashAmount: 600, onlineAmount: 600, notes: 'Wk 1 Split', createdAt: new Date(Date.now() - 330000).toISOString() },
+          { id: 'col_s4', loanId: l1, date: curSun, cashAmount: 1200, onlineAmount: 0, notes: 'Wk 2 Cash', createdAt: new Date(Date.now() - 200000).toISOString() },
+          { id: 'col_s5', loanId: l2, date: addDays(curSun, 1), cashAmount: 0, onlineAmount: 1200, notes: 'Wk 2 GPay', createdAt: new Date(Date.now() - 190000).toISOString() }
+        ],
+        expenses: [
+          { id: 'exp_s1', date: prevSun, amount: 150, mode: 'Cash', category: 'daily', notes: 'Petrol for Sunday round', createdAt: new Date(Date.now() - 320000).toISOString() },
+          { id: 'exp_s2', date: addDays(prevSun, 1), amount: 60, mode: 'Cash', category: 'daily', notes: 'Tea/Snacks', createdAt: new Date(Date.now() - 310000).toISOString() },
+          { id: 'exp_s3', date: curSun, amount: 200, mode: 'Cash', category: 'daily', notes: 'Petrol', createdAt: new Date(Date.now() - 180000).toISOString() },
+          { id: 'exp_s4', date: addDays(curSun, 1), amount: 850, mode: 'Cash', category: 'house', notes: 'Groceries & Vegetables', createdAt: new Date(Date.now() - 175000).toISOString() },
+          { id: 'exp_s5', date: addDays(curSun, 2), amount: 500, mode: 'Online', category: 'borrowed_interest', notes: 'Borrowed Int. paid to financier', createdAt: new Date(Date.now() - 170000).toISOString() },
+          { id: 'exp_s6', date: addDays(curSun, 3), amount: 1000, mode: 'Cash', category: 'chit', notes: 'Weekly Chit Amt', createdAt: new Date(Date.now() - 165000).toISOString() }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.loans) && Array.isArray(p.collections)) {
+            appData = {
+              openingBalance: p.openingBalance && typeof p.openingBalance === 'object'
+                ? { cash: Number(p.openingBalance.cash) || 0, online: Number(p.openingBalance.online) || 0 }
+                : { cash: 0, online: 0 },
+              loans: p.loans,
+              collections: p.collections,
+              expenses: Array.isArray(p.expenses) ? p.expenses : [],
+              bagEntries: Array.isArray(p.bagEntries) ? p.bagEntries : [],
+              isSampleData: Boolean(p.isSampleData),
+              updatedAt: p.updatedAt || null
+            };
+          } else {
+            appData = createSampleData();
+            saveData(false);
+          }
+        } else {
+          appData = createSampleData();
+          saveData(false);
+        }
+        const rs = safeGetStorage(SETTINGS_KEY);
+        if (rs) appSettings = Object.assign({}, appSettings, JSON.parse(rs));
+      } catch (e) {
+        appData = createSampleData();
+      }
+    }
+
+    function saveData(markUpdated) {
+      if (markUpdated !== false) appData.updatedAt = new Date().toISOString();
+      safeSetStorage(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function saveSettings() {
+      safeSetStorage(SETTINGS_KEY, JSON.stringify(appSettings));
+    }
+
+    /* =========================================================================
+       5. UI HELPERS (TOAST, CONFIRM, SHEET, BADGES, MULTI-ACCOUNT HELPERS)
+       ========================================================================= */
+    function showToast(msg, type) {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const el = document.createElement('div');
+      el.className = 'toast' + (type === 'error' ? ' error' : type === 'info' ? ' info' : '');
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2600);
+    }
+
+    function showConfirm(opts) {
+      const root = document.getElementById('confirm-root');
+      root.innerHTML =
+        '<div class="confirm-box">' +
+          '<div style="font-size:15px;font-weight:800;">' + escapeHTML(opts.title) + '</div>' +
+          '<div style="font-size:12px;color:#475569;margin-top:6px;">' + escapeHTML(opts.message) + '</div>' +
+          '<div class="row" style="justify-content:flex-end;margin-top:16px;">' +
+            '<button id="cfm-cancel" class="btn btn-sm btn-soft">Cancel</button>' +
+            '<button id="cfm-ok" class="btn btn-sm ' + (opts.danger ? 'btn-rose-solid' : 'btn-primary') + '">' + escapeHTML(opts.confirmLabel || 'Confirm') + '</button>' +
+          '</div>' +
+        '</div>';
+      root.classList.add('open');
+      document.getElementById('cfm-cancel').onclick = function () { root.classList.remove('open'); root.innerHTML = ''; };
+      document.getElementById('cfm-ok').onclick = function () {
+        root.classList.remove('open');
+        root.innerHTML = '';
+        if (opts.onConfirm) opts.onConfirm();
+      };
+    }
+
+    function openSheet(title, bodyHTML) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML =
+        '<div class="sheet">' +
+          '<div class="sheet-handle"></div>' +
+          '<div class="sheet-head">' +
+            '<div style="font-size:15px;font-weight:800;">' + title + '</div>' +
+            '<button onclick="closeModal()" class="btn btn-xs btn-soft" style="border-radius:99px;width:28px;height:28px;">&times;</button>' +
+          '</div>' +
+          '<div class="sheet-body">' + bodyHTML + '</div>' +
+        '</div>';
+      root.classList.add('open');
+      root.onclick = function (e) { if (e.target === root) closeModal(); };
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('open');
+      root.innerHTML = '';
+    }
+
+    function dayBadge(day) {
+      const cls = { Sunday: 'badge-sun', Monday: 'badge-mon', Tuesday: 'badge-tue', Wednesday: 'badge-wed' }[day] || '';
+      return '<span class="badge ' + cls + '">' + (DAY_SHORT[day] || day) + '</span>';
+    }
+
+    function oldBadge(loan) {
+      return loan && loan.isExisting ? '<span class="badge badge-old">Old Record</span>' : '';
+    }
+
+    function normCustomerName(name) {
+      return String(name || '').trim().toLowerCase();
+    }
+
+    function getCustomerLoansInfo(loan) {
+      const key = normCustomerName(loan && loan.customerName);
+      if (!key) {
+        return { allLoans: [loan], activeLoans: [loan], accountIndex: 1, totalCount: 1, activeCount: 1, combinedBalance: 0 };
+      }
+      const allLoans = appData.loans
+        .filter(l => normCustomerName(l.customerName) === key)
+        .sort((a, b) => (a.startDate || '').localeCompare(b.startDate || '') || (a.createdAt || '').localeCompare(b.createdAt || ''));
+      const idx = allLoans.findIndex(l => l.id === loan.id);
+      const accountIndex = idx >= 0 ? idx + 1 : 1;
+      let activeCount = 0;
+      let combinedBalance = 0;
+      const activeLoans = [];
+      allLoans.forEach(l => {
+        const lm = getLoanMetrics(l);
+        if (!lm.isSettled) {
+          activeCount++;
+          combinedBalance += lm.balanceRemaining;
+          activeLoans.push(l);
+        }
+      });
+      return {
+        allLoans,
+        activeLoans,
+        accountIndex,
+        totalCount: allLoans.length,
+        activeCount,
+        combinedBalance
+      };
+    }
+
+    function accountBadge(custInfo) {
+      if (!custInfo || custInfo.totalCount <= 1) return '';
+      return '<span class="badge badge-account">A/C #' + custInfo.accountIndex + ' of ' + custInfo.totalCount + '</span>';
+    }
+
+    function openAddAnotherLoanFor(loanId) {
+      const loan = appData.loans.find(l => l.id === loanId);
+      if (!loan) { openLoanModal(); return; }
+      openLoanModal('', loan.collectionDay, todayISO(), false, {
+        customerName: loan.customerName,
+        phone: loan.phone || '',
+        collectionDay: loan.collectionDay || 'Sunday'
+      });
+    }
+
+    function modeBadge(mode) {
+      if (mode === 'Notebook') return '<span class="badge badge-old">Notebook</span>';
+      if (mode === 'Collection Cash') return '<span class="badge badge-cash">Col. Cash</span>';
+      if (mode === 'Collection Online') return '<span class="badge badge-online">Col. Online</span>';
+      if (mode === 'Split') return '<span class="badge badge-settled">Split</span>';
+      const isOnline = mode === 'Online';
+      return '<span class="badge ' + (isOnline ? 'badge-online' : 'badge-cash') + '">' + (isOnline ? 'Online' : 'Cash') + '</span>';
+    }
+
+    function expCatBadge(catId) {
+      const cat = getExpCat(catId);
+      return '<span class="badge ' + cat.badgeClass + '">' + escapeHTML(cat.short) + '</span>';
+    }
+
+    function getWhatsAppUrl(loan, m) {
+      const msg = 'Namaste ' + loan.customerName + ', weekly loan update (' + loan.collectionDay + '): Paid ' +
+        formatINR(m.totalCollected) + ' of ' + formatINR(m.totalRepayable) +
+        '. Weekly installment: ' + formatINR(m.weeklyInstallment) +
+        '. Remaining balance: ' + formatINR(m.balanceRemaining) + '. Thank you!';
+      const phone = String(loan.phone || '').replace(/\D/g, '');
+      return phone.length >= 10
+        ? 'https://wa.me/' + (phone.length === 10 ? '91' + phone : phone) + '?text=' + encodeURIComponent(msg)
+        : 'https://wa.me/?text=' + encodeURIComponent(msg);
+    }
+
+    /* =========================================================================
+       5B. SLIDE-OUT MENU DRAWER & PORTFOLIO / INTEREST OVERVIEW
+       ========================================================================= */
+    function openMenuDrawer() {
+      const root = document.getElementById('drawer-root');
+      const activeCount = appData.loans.filter(l => !getLoanMetrics(l).isSettled).length;
+
+      root.innerHTML =
+        '<div class="drawer-panel">' +
+          '<div class="drawer-head">' +
+            '<div>' +
+              '<div style="font-size:16px;font-weight:800;">LendBook Menu</div>' +
+              '<div style="font-size:11px;color:#a7f3d0;margin-top:2px;">' + activeCount + ' Active Loan' + (activeCount === 1 ? '' : 's') + '</div>' +
+            '</div>' +
+            '<button onclick="closeMenuDrawer()" class="btn btn-xs" style="background:rgba(255,255,255,0.16);color:#fff;border-radius:99px;width:28px;height:28px;">&times;</button>' +
+          '</div>' +
+          '<div class="drawer-list">' +
+            '<button class="drawer-item featured" onclick="closeMenuDrawer();openPortfolioModal();">' +
+              '<span class="drawer-icon">&#8377;</span>' +
+              '<div>' +
+                '<div>Portfolio &amp; Interest Overview</div>' +
+                '<div class="text-xs" style="color:#047857;font-weight:600;">Total Given, To Get &amp; Interest Profit</div>' +
+              '</div>' +
+            '</button>' +
+            '<button class="drawer-item" onclick="closeMenuDrawer();openLoanModal(\'\',\'\',\'\',true);">' +
+              '<span class="drawer-icon">&#128214;</span>' +
+              '<div>' +
+                '<div>Add Old / Existing Customer</div>' +
+                '<div class="text-xs text-muted" style="font-weight:600;">From written notebook</div>' +
+              '</div>' +
+            '</button>' +
+            '<button class="drawer-item" onclick="closeMenuDrawer();openOpeningBalanceModal();">' +
+              '<span class="drawer-icon">&#9878;</span>' +
+              '<div>Edit Opening Balance</div>' +
+            '</button>' +
+            '<button class="drawer-item" onclick="closeMenuDrawer();openBagModal(\'outside_in\');">' +
+              '<span class="drawer-icon">+</span>' +
+              '<div>Add Outside Money</div>' +
+            '</button>' +
+            '<button class="drawer-item" onclick="closeMenuDrawer();openLoanModal();">' +
+              '<span class="drawer-icon">&#9998;</span>' +
+              '<div>Add New Loan</div>' +
+            '</button>' +
+            '<button class="drawer-item" onclick="closeMenuDrawer();switchTab(\'drive\');">' +
+              '<span class="drawer-icon">&#9729;</span>' +
+              '<div>Google Drive &amp; Backup</div>' +
+            '</button>' +
+            '<div class="drawer-divider">More Options (Coming Soon)</div>' +
+            '<div class="drawer-placeholder">Ready for future tools like Customer Statements, Reminders &amp; Reports.</div>' +
+          '</div>' +
+        '</div>';
+
+      root.classList.add('open');
+      root.onclick = function (e) { if (e.target === root) closeMenuDrawer(); };
+    }
+
+    function closeMenuDrawer() {
+      const root = document.getElementById('drawer-root');
+      root.classList.remove('open');
+      root.innerHTML = '';
+    }
+
+    function openPortfolioModal() {
+      openSheet('Portfolio &amp; Interest Overview', '<div id="portfolio-body"></div>');
+      renderPortfolioContent();
+    }
+
+    function renderPortfolioContent() {
+      const container = document.getElementById('portfolio-body');
+      if (!container) return;
+
+      const allItems = appData.loans.map(loan => ({ loan, m: getLoanMetrics(loan) }));
+      const statusFiltered = allItems.filter(({ m }) => {
+        if (portfolioStatusFilter === 'active') return !m.isSettled;
+        if (portfolioStatusFilter === 'settled') return m.isSettled;
+        return true;
+      });
+      const filtered = statusFiltered.filter(({ loan }) =>
+        portfolioDayFilter === 'All' || loan.collectionDay === portfolioDayFilter
+      );
+
+      const custCount = filtered.length;
+      const totalLoanGiven = filtered.reduce((s, x) => s + x.m.faceAmount, 0);
+      const totalNetHand = filtered.reduce((s, x) => s + x.m.amountGiven, 0);
+      const totalService = filtered.reduce((s, x) => s + x.m.deduction, 0);
+      const totalToGet = filtered.reduce((s, x) => s + x.m.totalRepayable, 0);
+      const totalInterest = filtered.reduce((s, x) => s + x.m.interestTotal, 0);
+      const totalCollected = filtered.reduce((s, x) => s + x.m.totalCollected, 0);
+      const totalPending = filtered.reduce((s, x) => s + x.m.balanceRemaining, 0);
+      const recPct = totalToGet > 0 ? Math.min(100, Math.round((totalCollected / totalToGet) * 100)) : 0;
+
+      const statusPills = [
+        { id: 'active', l: 'Active Loans' },
+        { id: 'all', l: 'All Loans' },
+        { id: 'settled', l: 'Settled' }
+      ].map(s =>
+        '<button class="pill' + (portfolioStatusFilter === s.id ? ' active' : '') + '" onclick="portfolioStatusFilter=\'' + s.id + '\';renderPortfolioContent();">' + s.l + '</button>'
+      ).join('');
+
+      const dayPills = ['All', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'].map(d =>
+        '<button class="pill' + (portfolioDayFilter === d ? ' active' : '') + '" onclick="portfolioDayFilter=\'' + d + '\';renderPortfolioContent();">' + (d === 'All' ? 'All Days' : DAY_SHORT[d]) + '</button>'
+      ).join('');
+
+      const dayStats = COLLECTION_DAYS.map(day => {
+        const list = statusFiltered.filter(x => x.loan.collectionDay === day);
+        return {
+          day: DAY_SHORT[day],
+          count: list.length,
+          given: list.reduce((s, x) => s + x.m.faceAmount, 0),
+          toGet: list.reduce((s, x) => s + x.m.totalRepayable, 0),
+          interest: list.reduce((s, x) => s + x.m.interestTotal, 0),
+          collected: list.reduce((s, x) => s + x.m.totalCollected, 0),
+          pending: list.reduce((s, x) => s + x.m.balanceRemaining, 0)
+        };
+      });
+      const dayTot = {
+        count: statusFiltered.length,
+        given: statusFiltered.reduce((s, x) => s + x.m.faceAmount, 0),
+        toGet: statusFiltered.reduce((s, x) => s + x.m.totalRepayable, 0),
+        interest: statusFiltered.reduce((s, x) => s + x.m.interestTotal, 0),
+        collected: statusFiltered.reduce((s, x) => s + x.m.totalCollected, 0),
+        pending: statusFiltered.reduce((s, x) => s + x.m.balanceRemaining, 0)
+      };
+
+      container.innerHTML =
+        '<div class="pill-bar" style="margin-bottom:6px;">' + statusPills + '</div>' +
+        '<div class="pill-bar" style="margin-bottom:12px;">' + dayPills + '</div>' +
+
+        '<div class="grid-2">' +
+          '<div class="card">' +
+            '<div class="text-xs text-muted font-bold">Total Accounts</div>' +
+            '<div class="text-xl font-extra" style="margin-top:2px;">' + custCount + ' <span class="text-xs text-muted">Loan' + (custCount === 1 ? '' : 's') + '</span></div>' +
+            '<div class="text-xs text-muted" style="margin-top:2px;">' + (portfolioDayFilter === 'All' ? 'Sun – Wed' : portfolioDayFilter) + '</div>' +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="text-xs text-muted font-bold">Total Loan Given</div>' +
+            '<div class="text-xl font-extra" style="margin-top:2px;">' + formatINR(totalLoanGiven) + '</div>' +
+            '<div class="text-xs text-muted" style="margin-top:2px;">In Hand ' + formatINR(totalNetHand) + ' &bull; Srv ' + formatINR(totalService) + '</div>' +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="text-xs text-muted font-bold">Total Amount To Get</div>' +
+            '<div class="text-xl font-extra text-indigo" style="margin-top:2px;">' + formatINR(totalToGet) + '</div>' +
+            '<div class="text-xs text-muted" style="margin-top:2px;">Loan + Interest</div>' +
+          '</div>' +
+          '<div class="card" style="background:#ecfdf5;border-color:#6ee7b7;">' +
+            '<div class="text-xs font-bold text-emerald">Total Interest Profit</div>' +
+            '<div class="text-xl font-extra text-emerald" style="margin-top:2px;">+' + formatINR(totalInterest) + '</div>' +
+            '<div class="text-xs text-emerald" style="margin-top:2px;">Expected Interest</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card section">' +
+          '<div class="row-between">' +
+            '<div class="font-extra text-sm">Recovery Progress</div>' +
+            '<span class="badge badge-settled">' + recPct + '% Collected</span>' +
+          '</div>' +
+          '<div class="row-between text-xs" style="margin-top:6px;">' +
+            '<span>Collected: <strong class="text-emerald">' + formatINR(totalCollected) + '</strong></span>' +
+            '<span>Remaining: <strong class="text-rose">' + formatINR(totalPending) + '</strong></span>' +
+          '</div>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + recPct + '%;"></div></div>' +
+        '</div>' +
+
+        '<div class="section">' +
+          '<div class="section-head"><div class="section-title">Day-Wise Summary</div><span class="text-xs text-muted">Swipe &harr;</span></div>' +
+          '<div class="table-wrap"><table style="min-width:520px;">' +
+            '<thead><tr><th>Day</th><th class="text-right">A/C</th><th class="text-right">Given</th><th class="text-right">To Get</th><th class="text-right">Interest</th><th class="text-right">Collected</th><th class="text-right">Pending</th></tr></thead>' +
+            '<tbody>' +
+              dayStats.map(d =>
+                '<tr>' +
+                  '<td class="font-extra">' + d.day + '</td>' +
+                  '<td class="text-right font-bold">' + d.count + '</td>' +
+                  '<td class="text-right font-bold">' + formatINR(d.given) + '</td>' +
+                  '<td class="text-right font-bold text-indigo">' + formatINR(d.toGet) + '</td>' +
+                  '<td class="text-right font-extra text-emerald">' + formatINR(d.interest) + '</td>' +
+                  '<td class="text-right font-bold">' + formatINR(d.collected) + '</td>' +
+                  '<td class="text-right font-bold text-rose">' + formatINR(d.pending) + '</td>' +
+                '</tr>'
+              ).join('') +
+            '</tbody>' +
+            '<tfoot><tr>' +
+              '<td>Total</td>' +
+              '<td class="text-right">' + dayTot.count + '</td>' +
+              '<td class="text-right">' + formatINR(dayTot.given) + '</td>' +
+              '<td class="text-right" style="color:#c7d2fe;">' + formatINR(dayTot.toGet) + '</td>' +
+              '<td class="text-right" style="color:#6ee7b7;">' + formatINR(dayTot.interest) + '</td>' +
+              '<td class="text-right">' + formatINR(dayTot.collected) + '</td>' +
+              '<td class="text-right" style="color:#fda4af;">' + formatINR(dayTot.pending) + '</td>' +
+            '</tr></tfoot>' +
+          '</table></div>' +
+        '</div>' +
+
+        '<div class="section">' +
+          '<div class="section-head"><div class="section-title">Customer-Wise Breakdown (' + custCount + ')</div><span class="text-xs text-muted">Swipe &harr;</span></div>' +
+          '<div class="table-wrap"><table style="min-width:520px;">' +
+            '<thead><tr><th>Customer</th><th class="text-right">Given</th><th class="text-right">To Get</th><th class="text-right">Interest</th><th class="text-right">Paid</th><th class="text-right">Balance</th></tr></thead>' +
+            '<tbody>' +
+              (filtered.length === 0
+                ? '<tr><td colspan="6" class="empty-box">No customers match this filter.</td></tr>'
+                : filtered.map(({ loan, m }) =>
+                    '<tr onclick="openLoanDetail(\'' + loan.id + '\')" style="cursor:pointer;">' +
+                      '<td><div class="font-extra">' + escapeHTML(loan.customerName) + '</div><div class="row" style="gap:4px;flex-wrap:wrap;margin-top:2px;">' + dayBadge(loan.collectionDay) + accountBadge(getCustomerLoansInfo(loan)) + oldBadge(loan) + '</div></td>' +
+                      '<td class="text-right font-bold">' + formatINR(m.faceAmount) + '</td>' +
+                      '<td class="text-right font-bold text-indigo">' + formatINR(m.totalRepayable) + '</td>' +
+                      '<td class="text-right font-extra text-emerald">+' + formatINR(m.interestTotal) + '</td>' +
+                      '<td class="text-right font-bold">' + formatINR(m.totalCollected) + '</td>' +
+                      '<td class="text-right font-extra">' + (m.isSettled ? '<span class="text-emerald">Settled</span>' : formatINR(m.balanceRemaining)) + '</td>' +
+                    '</tr>'
+                  ).join('')) +
+            '</tbody>' +
+          '</table></div>' +
+        '</div>';
+    }
+
+    /* =========================================================================
+       6. NAVIGATION & MASTER RENDER
+       ========================================================================= */
+    function switchTab(tab) {
+      currentTab = tab;
+      renderApp();
+    }
+
+    function renderApp() {
+      const bag = buildBagLedger();
+      const hdrCash = document.getElementById('hdr-cash-bag');
+      const hdrOnline = document.getElementById('hdr-online-bag');
+      const hdrTotal = document.getElementById('hdr-total-bag');
+      if (hdrCash) hdrCash.textContent = formatINR(bag.cashBag);
+      if (hdrOnline) hdrOnline.textContent = formatINR(bag.onlineBag);
+      if (hdrTotal) hdrTotal.textContent = formatINR(bag.totalBag);
+
+      const dot = document.getElementById('hdr-sync-dot');
+      const txt = document.getElementById('hdr-sync-txt');
+      if (dot && txt) {
+        if (driveAccessToken) { dot.classList.add('ok'); txt.textContent = 'Synced'; }
+        else { dot.classList.remove('ok'); txt.textContent = 'Local'; }
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === currentTab);
+      });
+
+      const banner = appData.isSampleData
+        ? '<div class="sample-banner">' +
+            '<span><strong>Sample Data:</strong> Test Sun–Wed customers &amp; Bag.</span>' +
+            '<button class="btn btn-xs btn-amber" onclick="confirmWipeAll()">Clear</button>' +
+          '</div>'
+        : '';
+
+      let view = '';
+      if (currentTab === 'collect') view = renderCollectTab();
+      else if (currentTab === 'bag') view = renderBagTab(bag);
+      else if (currentTab === 'loans') view = renderLoansTab();
+      else if (currentTab === 'summary') view = renderSummaryTab(bag);
+      else if (currentTab === 'drive') view = renderDriveTab();
+
+      const mainEl = document.getElementById('main-content');
+      if (mainEl) mainEl.innerHTML = banner + view;
+    }
+
+    /* =========================================================================
+       7. TAB 1: COLLECT (4-DAY SCHEDULE + DAILY EXPENSES)
+       ========================================================================= */
+    function renderCollectTab() {
+      const curWeek = getWeekStartISO(todayISO());
+      const days = ['All', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'];
+
+      const pillsHTML = days.map(d => {
+        const cnt = appData.loans.filter(l => {
+          const m = getLoanMetrics(l);
+          return !m.isSettled && (d === 'All' || l.collectionDay === d);
+        }).length;
+        return '<button class="pill' + (selectedCollectDay === d ? ' active' : '') + '" onclick="selectedCollectDay=\'' + d + '\';renderApp();">' +
+          (d === 'All' ? 'All' : DAY_SHORT[d]) + ' <span class="pill-count">' + cnt + '</span></button>';
+      }).join('');
+
+      const activeLoans = appData.loans
+        .map(loan => ({ loan, m: getLoanMetrics(loan) }))
+        .filter(({ loan, m }) => !m.isSettled && (selectedCollectDay === 'All' || loan.collectionDay === selectedCollectDay));
+
+      const loanDayMap = {};
+      appData.loans.forEach(l => { loanDayMap[l.id] = l.collectionDay; });
+
+      const weekCols = appData.collections.filter(c =>
+        getWeekStartISO(c.date) === curWeek &&
+        (selectedCollectDay === 'All' || loanDayMap[c.loanId] === selectedCollectDay)
+      );
+
+      const expected = activeLoans.reduce((s, x) => s + Math.min(x.m.weeklyInstallment, x.m.balanceRemaining), 0);
+      const cashCol = weekCols.reduce((s, c) => s + (Number(c.cashAmount) || 0), 0);
+      const onlineCol = weekCols.reduce((s, c) => s + (Number(c.onlineAmount) || 0), 0);
+      const totalCol = cashCol + onlineCol;
+      const pct = expected > 0 ? Math.min(100, Math.round((totalCol / expected) * 100)) : 0;
+
+      const dayExps = appData.expenses.filter(e =>
+        getWeekStartISO(e.date) === curWeek &&
+        (selectedCollectDay === 'All' || getDayName(e.date) === selectedCollectDay)
+      );
+      const expTotal = dayExps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const defaultExpDate = selectedCollectDay === 'All' ? todayISO() : getISOForCurrentWeekDay(selectedCollectDay);
+
+      const listHTML = activeLoans.length === 0
+        ? '<div class="card empty-box"><div class="font-bold">No active customers for ' + selectedCollectDay + '</div><button class="btn btn-sm btn-primary" style="margin-top:10px;" onclick="openLoanModal()">+ New Loan</button></div>'
+        : activeLoans.map(({ loan, m }) => {
+            const pctDone = Math.min(100, Math.round((m.weeksPaid / m.weeks) * 100));
+            const custInfo = getCustomerLoansInfo(loan);
+            return (
+              '<div class="card">' +
+                '<div class="row-between">' +
+                  '<div style="flex:1;min-width:0;cursor:pointer;" onclick="openLoanDetail(\'' + loan.id + '\')">' +
+                    '<div class="row" style="gap:6px;flex-wrap:wrap;">' +
+                      '<span class="font-extra" style="font-size:14px;">' + escapeHTML(loan.customerName) + '</span>' +
+                      dayBadge(loan.collectionDay) +
+                      accountBadge(custInfo) +
+                      oldBadge(loan) +
+                    '</div>' +
+                    '<div class="text-xs text-muted" style="margin-top:2px;">' + (loan.isExisting ? 'Old Record' : 'Given ' + formatINR(m.amountGiven) + ' (' + loan.givingMode + ')') + ' &bull; Wk ' + m.weeksPaid + '/' + m.weeks + '</div>' +
+                  '</div>' +
+                  '<div class="row" style="gap:5px;flex-shrink:0;">' +
+                    '<button class="btn btn-sm btn-soft" title="Add Another Loan for this Customer" onclick="openAddAnotherLoanFor(\'' + loan.id + '\')">+ A/C</button>' +
+                    '<a href="' + getWhatsAppUrl(loan, m) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-green-soft" title="WhatsApp Reminder">WA</a>' +
+                    '<button class="btn btn-sm btn-primary" onclick="openCollectModal(\'' + loan.id + '\')">Collect</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="row-between text-xs" style="margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9;">' +
+                  (m.collectedThisWeek > 0
+                    ? '<span class="badge badge-settled">Paid ' + formatINR(m.collectedThisWeek) + ' this wk</span>'
+                    : '<span class="badge" style="background:#f1f5f9;color:#475569;">Due ' + formatINR(Math.min(m.weeklyInstallment, m.balanceRemaining)) + '</span>') +
+                  '<div><span class="text-muted">Bal:</span> <strong>' + formatINR(m.balanceRemaining) + '</strong></div>' +
+                '</div>' +
+                '<div class="progress-track"><div class="progress-fill" style="width:' + pctDone + '%;"></div></div>' +
+              '</div>'
+            );
+          }).join('');
+
+      const expListHTML = dayExps.length === 0
+        ? '<div class="empty-box">No expenses logged for ' + (selectedCollectDay === 'All' ? 'this week' : selectedCollectDay) + '.</div>'
+        : dayExps.map(e =>
+            '<div class="list-item">' +
+              '<div>' +
+                '<div class="row" style="gap:5px;flex-wrap:wrap;"><span class="font-bold text-sm">' + escapeHTML(e.notes || 'Expense') + '</span>' + expCatBadge(e.category) + modeBadge(e.mode) + '</div>' +
+                '<div class="text-xs text-muted">' + formatDateShort(e.date) + ' (' + DAY_SHORT[getDayName(e.date)] + ')</div>' +
+              '</div>' +
+              '<div class="row" style="gap:8px;">' +
+                '<span class="font-extra text-rose">-' + formatINR(e.amount) + '</span>' +
+                '<button class="btn btn-xs btn-soft" onclick="confirmDeleteExpense(\'' + e.id + '\')">Del</button>' +
+              '</div>' +
+            '</div>'
+          ).join('');
+
+      return (
+        '<div class="pill-bar">' + pillsHTML + '</div>' +
+        '<div class="card section">' +
+          '<div class="row-between">' +
+            '<div>' +
+              '<div class="font-extra text-sm">' + (selectedCollectDay === 'All' ? 'This Week Collection' : selectedCollectDay + ' Collection') + '</div>' +
+              '<div class="text-xs text-muted" style="margin-top:2px;"><strong class="text-emerald">' + formatINR(totalCol) + '</strong> of ' + formatINR(expected) + ' (' + pct + '%)</div>' +
+            '</div>' +
+            '<div class="row" style="gap:6px;">' +
+              '<button class="btn btn-sm btn-primary" onclick="openLoanModal()">+ New Loan</button>' +
+              '<button class="btn btn-sm btn-rose" onclick="openExpenseModal(\'' + defaultExpDate + '\')">+ Expense</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid-3" style="margin-top:10px;text-align:center;">' +
+            '<div style="background:#fffbeb;padding:6px;border-radius:9px;"><div class="text-xs text-amber font-bold">Cash</div><div class="font-extra text-sm">' + formatINR(cashCol) + '</div></div>' +
+            '<div style="background:#eef2ff;padding:6px;border-radius:9px;"><div class="text-xs text-indigo font-bold">Online</div><div class="font-extra text-sm">' + formatINR(onlineCol) + '</div></div>' +
+            '<div style="background:#fff1f2;padding:6px;border-radius:9px;"><div class="text-xs text-rose font-bold">Expenses</div><div class="font-extra text-sm">' + formatINR(expTotal) + '</div></div>' +
+          '</div>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+        '</div>' +
+        '<div class="section">' +
+          '<div class="section-head">' +
+            '<div class="section-title">' + (selectedCollectDay === 'All' ? 'Active Loans' : selectedCollectDay + ' Loans') + ' (' + activeLoans.length + ')</div>' +
+            '<button class="btn btn-xs btn-primary" onclick="openLoanModal()">+ Add Customer</button>' +
+          '</div>' +
+          listHTML +
+        '</div>' +
+        '<div class="section">' +
+          '<div class="section-head">' +
+            '<div class="section-title">' + (selectedCollectDay === 'All' ? "This Week's Expenses" : selectedCollectDay + "'s Expenses") + ' (' + formatINR(expTotal) + ')</div>' +
+            '<button class="btn btn-xs btn-rose" onclick="openExpenseModal(\'' + defaultExpDate + '\')">+ Log</button>' +
+          '</div>' +
+          '<div class="card" style="padding:0;overflow:hidden;">' + expListHTML + '</div>' +
+        '</div>'
+      );
+    }
+
+    /* =========================================================================
+       8. TAB 2: BAG (CASH BAG, ONLINE BAG, ACTIONS & FILTERABLE LEDGER)
+       ========================================================================= */
+    function renderBagTab(bag) {
+      const rev = bag.ledger.slice().reverse().filter(r => {
+        if (bagFilter === 'cash') return r.cashDelta !== 0;
+        if (bagFilter === 'online') return r.onlineDelta !== 0;
+        if (bagFilter === 'outside') return r.badge === 'outside';
+        if (bagFilter === 'expenses') return r.source === 'expense';
+        return true;
+      });
+
+      const filters = [
+        { id: 'all', l: 'All' }, { id: 'cash', l: 'Cash' }, { id: 'online', l: 'Online' },
+        { id: 'outside', l: 'Outside' }, { id: 'expenses', l: 'Expenses' }
+      ];
+
+      const rowsHTML = rev.length === 0
+        ? '<tr><td colspan="5" class="empty-box">No Bag transactions match this filter.</td></tr>'
+        : rev.map(r =>
+            '<tr>' +
+              '<td style="white-space:nowrap;font-weight:600;color:#475569;">' + formatDateShort(r.date) + '</td>' +
+              '<td>' +
+                '<div class="font-bold">' + escapeHTML(r.label) +
+                  (r.source === 'bagEntry' ? ' <button class="btn btn-xs btn-rose" onclick="confirmDeleteBagEntry(\'' + r.id + '\')">Del</button>' : '') +
+                '</div>' +
+                (r.notes ? '<div class="text-xs text-muted">' + escapeHTML(r.notes) + '</div>' : '') +
+              '</td>' +
+              '<td class="text-right font-extra" style="white-space:nowrap;color:' + (r.cashDelta > 0 ? '#047857' : r.cashDelta < 0 ? '#e11d48' : '#cbd5e1') + ';">' +
+                (r.cashDelta !== 0 ? (r.cashDelta > 0 ? '+' : '') + formatINR(r.cashDelta) : '—') +
+              '</td>' +
+              '<td class="text-right font-extra" style="white-space:nowrap;color:' + (r.onlineDelta > 0 ? '#047857' : r.onlineDelta < 0 ? '#e11d48' : '#cbd5e1') + ';">' +
+                (r.onlineDelta !== 0 ? (r.onlineDelta > 0 ? '+' : '') + formatINR(r.onlineDelta) : '—') +
+              '</td>' +
+              '<td class="text-right text-xs" style="white-space:nowrap;">' +
+                '<div class="font-bold text-amber">C: ' + formatINR(r.runningCash) + '</div>' +
+                '<div class="font-bold text-indigo">O: ' + formatINR(r.runningOnline) + '</div>' +
+              '</td>' +
+            '</tr>'
+          ).join('');
+
+      return (
+        '<div class="dark-card">' +
+          '<div class="row-between">' +
+            '<span class="text-xs font-bold" style="color:#a7f3d0;text-transform:uppercase;">Total Money in Bag</span>' +
+            '<button class="btn btn-xs" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="openOpeningBalanceModal()">Edit Opening Bal</button>' +
+          '</div>' +
+          '<div class="text-xl font-extra" style="margin-top:4px;">' + formatINR(bag.totalBag) + '</div>' +
+          '<div class="grid-2" style="margin-top:12px;">' +
+            '<div class="sub-box"><div class="text-xs font-bold" style="color:#fde68a;">Cash Bag</div><div class="text-lg font-extra" style="margin-top:2px;">' + formatINR(bag.cashBag) + '</div></div>' +
+            '<div class="sub-box"><div class="text-xs font-bold" style="color:#c7d2fe;">Online Bag</div><div class="text-lg font-extra" style="margin-top:2px;">' + formatINR(bag.onlineBag) + '</div></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="grid-4 section">' +
+          '<button class="btn btn-sm btn-primary" onclick="openBagModal(\'outside_in\')">+ Outside</button>' +
+          '<button class="btn btn-sm btn-soft" onclick="openBagModal(\'withdraw_out\')">&minus; Withdraw</button>' +
+          '<button class="btn btn-sm btn-indigo" onclick="openBagModal(\'transfer\')">&#8644; Transfer</button>' +
+          '<button class="btn btn-sm btn-rose" onclick="openExpenseModal(\'' + todayISO() + '\')">+ Expense</button>' +
+        '</div>' +
+
+        '<div class="pill-bar section">' +
+          filters.map(f => '<button class="pill' + (bagFilter === f.id ? ' active' : '') + '" onclick="bagFilter=\'' + f.id + '\';renderApp();">' + f.l + '</button>').join('') +
+        '</div>' +
+
+        '<div class="section">' +
+          '<div class="section-head"><div class="section-title">Bag Ledger (' + rev.length + ')</div><span class="text-xs text-muted">Swipe &harr;</span></div>' +
+          '<div class="table-wrap"><table style="min-width:520px;">' +
+            '<thead><tr><th>Date</th><th>Particulars</th><th class="text-right">Cash</th><th class="text-right">Online</th><th class="text-right">Bag Bal</th></tr></thead>' +
+            '<tbody>' + rowsHTML + '</tbody>' +
+          '</table></div>' +
+        '</div>'
+      );
+    }
+
+    /* =========================================================================
+       9. TAB 3: LOANS (SEARCH, STATUS FILTER, TABLE / CARD VIEW)
+       ========================================================================= */
+    function renderLoansTab() {
+      const q = loansSearch.trim().toLowerCase();
+      const filtered = appData.loans
+        .map(loan => ({ loan, m: getLoanMetrics(loan) }))
+        .filter(({ loan, m }) => {
+          if (loansStatusFilter === 'active' && m.isSettled) return false;
+          if (loansStatusFilter === 'settled' && !m.isSettled) return false;
+          if (q && (loan.customerName || '').toLowerCase().indexOf(q) < 0 && (loan.phone || '').toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        })
+        .sort((a, b) => (b.loan.startDate || '').localeCompare(a.loan.startDate || ''));
+
+      let bodyHTML = '';
+      if (filtered.length === 0) {
+        bodyHTML = '<div class="card empty-box section">No matching loans found.</div>';
+      } else if (loansViewMode === 'table') {
+        const totLoan = filtered.reduce((s, x) => s + x.m.faceAmount, 0);
+        const totInt = filtered.reduce((s, x) => s + x.m.interestTotal, 0);
+        const totSrv = filtered.reduce((s, x) => s + x.m.deduction, 0);
+        const totGiven = filtered.reduce((s, x) => s + x.m.amountGiven, 0);
+        const totCash = filtered.reduce((s, x) => s + x.m.cashCollected, 0);
+        const totOnline = filtered.reduce((s, x) => s + x.m.onlineCollected, 0);
+        const totBal = filtered.reduce((s, x) => s + x.m.balanceRemaining, 0);
+
+        bodyHTML =
+          '<div class="table-wrap section"><table style="min-width:780px;">' +
+            '<thead><tr>' +
+              '<th>Date &amp; Day</th><th>Customer</th><th class="text-right">Loan Amt</th>' +
+              '<th class="text-right">Int (20%)</th><th class="text-right">Service</th>' +
+              '<th class="text-right">Given</th><th class="text-right">Cash Col.</th>' +
+              '<th class="text-right">Online Col.</th><th class="text-right">Balance</th><th class="text-right">Actions</th>' +
+            '</tr></thead>' +
+            '<tbody>' +
+              filtered.map(({ loan, m }) =>
+                '<tr onclick="openLoanDetail(\'' + loan.id + '\')" style="cursor:pointer;">' +
+                  '<td style="white-space:nowrap;"><div class="font-bold">' + formatDateShort(loan.startDate) + '</div><div class="row" style="gap:4px;margin-top:2px;">' + dayBadge(loan.collectionDay) + accountBadge(getCustomerLoansInfo(loan)) + oldBadge(loan) + '</div></td>' +
+                  '<td><div class="font-extra">' + escapeHTML(loan.customerName) + '</div><div class="text-xs text-muted">Wk ' + m.weeksPaid + '/' + m.weeks + ' &bull; ' + formatINR(m.weeklyInstallment) + '/wk' + (m.openingPaid > 0 ? ' &bull; Pre-paid ' + formatINR(m.openingPaid) : '') + '</div></td>' +
+                  '<td class="text-right font-bold" style="white-space:nowrap;">' + formatINR(m.faceAmount) + '</td>' +
+                  '<td class="text-right font-bold text-emerald" style="white-space:nowrap;">' + formatINR(m.interestTotal) + '</td>' +
+                  '<td class="text-right font-bold" style="white-space:nowrap;">' + formatINR(m.deduction) + '</td>' +
+                  '<td class="text-right" style="white-space:nowrap;"><div class="font-extra">' + formatINR(m.amountGiven) + '</div><div>' + modeBadge(loan.givingMode) + '</div></td>' +
+                  '<td class="text-right font-bold text-amber" style="white-space:nowrap;">' + formatINR(m.cashCollected) + '</td>' +
+                  '<td class="text-right font-bold text-indigo" style="white-space:nowrap;">' + formatINR(m.onlineCollected) + '</td>' +
+                  '<td class="text-right font-extra" style="white-space:nowrap;color:' + (m.isSettled ? '#047857' : '#0f172a') + ';">' + (m.isSettled ? 'Settled' : formatINR(m.balanceRemaining)) + '</td>' +
+                  '<td class="text-right" style="white-space:nowrap;" onclick="event.stopPropagation();">' +
+                    '<div class="row" style="justify-content:flex-end;gap:4px;">' +
+                      (!m.isSettled ? '<button class="btn btn-xs btn-primary" onclick="openCollectModal(\'' + loan.id + '\')">Collect</button>' : '') +
+                      '<button class="btn btn-xs btn-soft" onclick="openLoanModal(\'' + loan.id + '\')">Edit</button>' +
+                      '<a href="' + getWhatsAppUrl(loan, m) + '" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-green-soft">WA</a>' +
+                      '<button class="btn btn-xs btn-rose" onclick="confirmDeleteLoan(\'' + loan.id + '\')">Del</button>' +
+                    '</div>' +
+                  '</td>' +
+                '</tr>'
+              ).join('') +
+            '</tbody>' +
+            '<tfoot><tr>' +
+              '<td colspan="2">Totals (' + filtered.length + ')</td>' +
+              '<td class="text-right">' + formatINR(totLoan) + '</td>' +
+              '<td class="text-right" style="color:#6ee7b7;">' + formatINR(totInt) + '</td>' +
+              '<td class="text-right">' + formatINR(totSrv) + '</td>' +
+              '<td class="text-right">' + formatINR(totGiven) + '</td>' +
+              '<td class="text-right" style="color:#fde68a;">' + formatINR(totCash) + '</td>' +
+              '<td class="text-right" style="color:#c7d2fe;">' + formatINR(totOnline) + '</td>' +
+              '<td class="text-right" style="color:#6ee7b7;">' + formatINR(totBal) + '</td>' +
+              '<td></td>' +
+            '</tr></tfoot>' +
+          '</table></div>';
+      } else {
+        bodyHTML = '<div class="section">' + filtered.map(({ loan, m }) =>
+          '<div class="card" onclick="openLoanDetail(\'' + loan.id + '\')" style="cursor:pointer;">' +
+            '<div class="row-between">' +
+              '<div>' +
+                '<div class="row" style="gap:6px;flex-wrap:wrap;"><span class="font-extra">' + escapeHTML(loan.customerName) + '</span>' + dayBadge(loan.collectionDay) + accountBadge(getCustomerLoansInfo(loan)) + oldBadge(loan) + '</div>' +
+                '<div class="text-xs text-muted">Start ' + formatDateShort(loan.startDate) + ' &bull; ' + formatINR(m.weeklyInstallment) + '/wk &times; ' + m.weeks + 'w</div>' +
+              '</div>' +
+              '<span class="badge ' + (m.isSettled ? 'badge-settled' : 'badge-active') + '">' + (m.isSettled ? 'Settled' : 'Active') + '</span>' +
+            '</div>' +
+            '<div class="grid-4" style="margin-top:10px;text-align:center;">' +
+              '<div style="background:#f8fafc;padding:6px;border-radius:8px;"><div class="text-xs text-muted">Given</div><div class="font-extra text-xs">' + formatINR(m.amountGiven) + '</div></div>' +
+              '<div style="background:#fffbeb;padding:6px;border-radius:8px;"><div class="text-xs text-amber">Cash</div><div class="font-extra text-xs">' + formatINR(m.cashCollected) + '</div></div>' +
+              '<div style="background:#eef2ff;padding:6px;border-radius:8px;"><div class="text-xs text-indigo">Online</div><div class="font-extra text-xs">' + formatINR(m.onlineCollected) + '</div></div>' +
+              '<div style="background:#ecfdf5;padding:6px;border-radius:8px;"><div class="text-xs text-emerald">Bal</div><div class="font-extra text-xs">' + formatINR(m.balanceRemaining) + '</div></div>' +
+            '</div>' +
+          '</div>'
+        ).join('') + '</div>';
+      }
+
+      return (
+        '<div class="row">' +
+          '<button class="btn btn-sm btn-primary" style="flex-shrink:0;" onclick="openLoanModal()">+ New Loan</button>' +
+          '<input class="input" style="padding:7px 10px;font-size:12px;" placeholder="Search customer..." value="' + escapeHTML(loansSearch) + '" oninput="loansSearch=this.value;renderApp();" />' +
+          '<button class="btn btn-sm btn-soft" style="flex-shrink:0;" onclick="loansViewMode=(loansViewMode===\'table\'?\'cards\':\'table\');renderApp();">' + (loansViewMode === 'table' ? 'Cards' : 'Table') + '</button>' +
+        '</div>' +
+        '<div class="pill-bar section">' +
+          [{ id: 'all', l: 'All Loans' }, { id: 'active', l: 'Active' }, { id: 'settled', l: 'Settled' }].map(s =>
+            '<button class="pill' + (loansStatusFilter === s.id ? ' active' : '') + '" onclick="loansStatusFilter=\'' + s.id + '\';renderApp();">' + s.l + '</button>'
+          ).join('') +
+        '</div>' +
+        bodyHTML
+      );
+    }
+
+    /* =========================================================================
+       10. TAB 4: WEEKLY SUMMARY & EXACT TWO-COLUMN TALLY BALANCE SHEET
+       ========================================================================= */
+    function getAllWeekStarts() {
+      const set = new Set([getWeekStartISO(todayISO())]);
+      appData.loans.forEach(l => { if (l.startDate) set.add(getWeekStartISO(l.startDate)); });
+      appData.collections.forEach(c => { if (c.date) set.add(getWeekStartISO(c.date)); });
+      appData.expenses.forEach(e => { if (e.date) set.add(getWeekStartISO(e.date)); });
+      appData.bagEntries.forEach(b => { if (b.date) set.add(getWeekStartISO(b.date)); });
+      return Array.from(set).sort((a, b) => b.localeCompare(a));
+    }
+
+    function computeWeekStats(weekStartISO, bagLedger) {
+      const weekEndISO = addDays(weekStartISO, 6);
+      const prevDayISO = addDays(weekStartISO, -1);
+
+      const weekLoans = appData.loans.filter(l => !l.isExisting && getWeekStartISO(l.startDate) === weekStartISO);
+      const weekCols = appData.collections.filter(c => getWeekStartISO(c.date) === weekStartISO);
+      const weekExps = appData.expenses.filter(e => getWeekStartISO(e.date) === weekStartISO)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const weekBag = appData.bagEntries.filter(b => getWeekStartISO(b.date) === weekStartISO);
+
+      const openingBag = getBagBalanceAsOf(prevDayISO, bagLedger);
+      const closingBag = getBagBalanceAsOf(weekEndISO, bagLedger);
+
+      function agg(dLoans, dCols, dExps) {
+        const cashCol = dCols.reduce((s, c) => s + (Number(c.cashAmount) || 0), 0);
+        const onlineCol = dCols.reduce((s, c) => s + (Number(c.onlineAmount) || 0), 0);
+        const repayment = cashCol + onlineCol;
+        const interest = dLoans.reduce((s, l) => s + Math.max(0, (Number(l.totalRepayable) || 0) - (Number(l.faceAmount) || 0)), 0);
+        const service = dLoans.reduce((s, l) => s + (Number(l.deduction) || 0), 0);
+        const loanAmt = dLoans.reduce((s, l) => s + (Number(l.totalRepayable) || 0), 0);
+        const dailyExp = dExps.filter(e => (e.category || 'daily') === 'daily').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const houseExp = dExps.filter(e => e.category === 'house').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const borrowIntExp = dExps.filter(e => e.category === 'borrowed_interest').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const chitExp = dExps.filter(e => e.category === 'chit').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const investExp = dExps.filter(e => e.category === 'investment').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const expTotal = dailyExp + houseExp + borrowIntExp + chitExp + investExp;
+        return { repayment, cashCol, onlineCol, interest, service, loanAmt, dailyExp, houseExp, borrowIntExp, chitExp, investExp, expTotal };
+      }
+
+      const dayRows = [0, 1, 2, 3].map(offset => {
+        const dISO = addDays(weekStartISO, offset);
+        return Object.assign({ day: DAY_SHORT[DAY_NAMES[offset]], dateStr: formatDateShort(dISO) },
+          agg(weekLoans.filter(l => l.startDate === dISO), weekCols.filter(c => c.date === dISO), weekExps.filter(e => e.date === dISO))
+        );
+      });
+
+      const oLoans = weekLoans.filter(l => parseISO(l.startDate).getDay() >= 4);
+      const oCols = weekCols.filter(c => parseISO(c.date).getDay() >= 4);
+      const oExps = weekExps.filter(e => parseISO(e.date).getDay() >= 4);
+      if (oLoans.length || oCols.length || oExps.length) {
+        dayRows.push(Object.assign({ day: 'Thu–Sat', dateStr: 'Other' }, agg(oLoans, oCols, oExps)));
+      }
+
+      const totals = agg(weekLoans, weekCols, weekExps);
+      const totalOutside = weekBag.filter(b => b.type === 'outside_in').reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const totalWithdraw = weekBag.filter(b => b.type === 'withdraw_out').reduce((s, b) => s + (Number(b.amount) || 0), 0);
+
+      const totalIN = openingBag.total + totals.repayment + totals.interest + totals.service + totalOutside;
+      const totalOUT = totals.loanAmt + totals.expTotal + totalWithdraw;
+      const tallyClosing = totalIN - totalOUT;
+
+      return { openingBag, closingBag, dayRows, totals, totalOutside, totalWithdraw, totalIN, totalOUT, tallyClosing, weekExps };
+    }
+
+    function renderSummaryTab(bag) {
+      const allWeeks = getAllWeekStarts();
+      const st = computeWeekStats(selectedWeekStartISO, bag.ledger);
+
+      const allWeeksHTML =
+        '<div class="section">' +
+          '<div class="section-head"><div class="section-title">All Weeks Comparison</div><span class="text-xs text-muted">Tap a week &bull; Swipe &harr;</span></div>' +
+          '<div class="table-wrap"><table style="min-width:930px;">' +
+            '<thead><tr><th>Week</th><th class="text-right">Opening</th><th class="text-right">Repay</th><th class="text-right">Int.</th><th class="text-right">Srv.</th><th class="text-right">Outside</th><th class="text-right">Loan Amt</th><th class="text-right">Daily Exp</th><th class="text-right">House Exp</th><th class="text-right">Borrow Int.</th><th class="text-right">Chit Amt</th><th class="text-right">Invest.</th><th class="text-right">Closing</th></tr></thead>' +
+            '<tbody>' +
+              allWeeks.map(w => {
+                const ws = computeWeekStats(w, bag.ledger);
+                return '<tr onclick="selectedWeekStartISO=\'' + w + '\';summaryMode=\'week\';renderApp();" style="cursor:pointer;' + (w === selectedWeekStartISO ? 'background:#ecfdf5;' : '') + '">' +
+                  '<td class="font-bold" style="white-space:nowrap;">' + formatWeekRange(w) + '</td>' +
+                  '<td class="text-right">' + formatINR(ws.openingBag.total) + '</td>' +
+                  '<td class="text-right text-emerald font-bold">' + formatINR(ws.totals.repayment) + '</td>' +
+                  '<td class="text-right text-emerald font-bold">' + formatINR(ws.totals.interest) + '</td>' +
+                  '<td class="text-right font-bold">' + formatINR(ws.totals.service) + '</td>' +
+                  '<td class="text-right text-amber font-bold">' + formatINR(ws.totalOutside) + '</td>' +
+                  '<td class="text-right font-bold">' + formatINR(ws.totals.loanAmt) + '</td>' +
+                  '<td class="text-right text-rose font-bold">' + formatINR(ws.totals.dailyExp) + '</td>' +
+                  '<td class="text-right font-bold" style="color:#c2410c;">' + formatINR(ws.totals.houseExp) + '</td>' +
+                  '<td class="text-right font-bold" style="color:#7e22ce;">' + formatINR(ws.totals.borrowIntExp) + '</td>' +
+                  '<td class="text-right font-bold" style="color:#0e7490;">' + formatINR(ws.totals.chitExp) + '</td>' +
+                  '<td class="text-right font-bold" style="color:#1d4ed8;">' + formatINR(ws.totals.investExp) + '</td>' +
+                  '<td class="text-right font-extra">' + formatINR(ws.tallyClosing) + '</td>' +
+                '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table></div>' +
+        '</div>';
+
+      const thisWeekHTML =
+        '<div class="section">' +
+          '<div class="section-head"><div class="section-title">1. 4-Day Collection &amp; Expense Table</div><span class="text-xs text-muted">Swipe &harr;</span></div>' +
+          '<div class="table-wrap"><table style="min-width:740px;">' +
+            '<thead><tr><th>Day</th><th class="text-right">Repayment</th><th class="text-right">Interest</th><th class="text-right">Service</th><th class="text-right">Loan Amt</th><th class="text-right">Daily Exp</th><th class="text-right">House Exp</th><th class="text-right">Borrow Int.</th><th class="text-right">Chit Amt</th><th class="text-right">Invest.</th></tr></thead>' +
+            '<tbody>' +
+              st.dayRows.map(r =>
+                '<tr>' +
+                  '<td style="white-space:nowrap;"><div class="font-extra">' + r.day + '</div><div class="text-xs text-muted">' + r.dateStr + '</div></td>' +
+                  '<td class="text-right" style="white-space:nowrap;">' +
+                    '<div class="font-extra text-emerald">' + formatINR(r.repayment) + '</div>' +
+                    '<div class="text-xs text-muted">C:' + formatINR(r.cashCol) + ' O:' + formatINR(r.onlineCol) + '</div>' +
+                  '</td>' +
+                  '<td class="text-right font-bold text-emerald">' + formatINR(r.interest) + '</td>' +
+                  '<td class="text-right font-bold">' + formatINR(r.service) + '</td>' +
+                  '<td class="text-right font-bold">' + formatINR(r.loanAmt) + '</td>' +
+                  '<td class="text-right font-bold text-rose">' + formatINR(r.dailyExp) + '</td>' +
+                  '<td class="text-right font-bold" style="color:#c2410c;">' + formatINR(r.houseExp) + '</td>' +
+                  '<td class="text-right font-bold" style="color:#7e22ce;">' + formatINR(r.borrowIntExp) + '</td>' +
+                  '<td class="text-right font-bold" style="color:#0e7490;">' + formatINR(r.chitExp) + '</td>' +
+                  '<td class="text-right font-bold" style="color:#1d4ed8;">' + formatINR(r.investExp) + '</td>' +
+                '</tr>'
+              ).join('') +
+            '</tbody>' +
+            '<tfoot><tr>' +
+              '<td>Total</td>' +
+              '<td class="text-right" style="color:#6ee7b7;">' + formatINR(st.totals.repayment) + '</td>' +
+              '<td class="text-right" style="color:#6ee7b7;">' + formatINR(st.totals.interest) + '</td>' +
+              '<td class="text-right">' + formatINR(st.totals.service) + '</td>' +
+              '<td class="text-right">' + formatINR(st.totals.loanAmt) + '</td>' +
+              '<td class="text-right" style="color:#fda4af;">' + formatINR(st.totals.dailyExp) + '</td>' +
+              '<td class="text-right" style="color:#fdba74;">' + formatINR(st.totals.houseExp) + '</td>' +
+              '<td class="text-right" style="color:#d8b4fe;">' + formatINR(st.totals.borrowIntExp) + '</td>' +
+              '<td class="text-right" style="color:#67e8f9;">' + formatINR(st.totals.chitExp) + '</td>' +
+              '<td class="text-right" style="color:#93c5fd;">' + formatINR(st.totals.investExp) + '</td>' +
+            '</tr></tfoot>' +
+          '</table></div>' +
+        '</div>' +
+
+        '<div class="section">' +
+          '<div class="section-head">' +
+            '<div class="section-title">2. Weekly Tally Balance Sheet</div>' +
+            '<button class="btn btn-xs btn-soft" onclick="openOpeningBalanceModal()">Edit Opening Bal</button>' +
+          '</div>' +
+          '<div class="table-wrap"><table>' +
+            '<thead><tr><th>Particulars</th><th class="text-right" style="color:#047857;">IN (Credit ₹)</th><th class="text-right" style="color:#be123c;">OUT (Debit ₹)</th></tr></thead>' +
+            '<tbody>' +
+              '<tr><td class="font-bold">Opening Balance</td><td class="text-right font-extra">' + formatINR(st.openingBag.total) + '</td><td class="text-right text-muted">—</td></tr>' +
+              '<tr><td>Total Repayment Collected <div class="text-xs text-muted">C: ' + formatINR(st.totals.cashCol) + ' &bull; O: ' + formatINR(st.totals.onlineCol) + '</div></td><td class="text-right font-bold text-emerald">' + formatINR(st.totals.repayment) + '</td><td class="text-right text-muted">—</td></tr>' +
+              '<tr><td>Total Interest (New Loans)</td><td class="text-right font-bold text-emerald">' + formatINR(st.totals.interest) + '</td><td class="text-right text-muted">—</td></tr>' +
+              '<tr><td>Total Service Charge (New Loans)</td><td class="text-right font-bold text-emerald">' + formatINR(st.totals.service) + '</td><td class="text-right text-muted">—</td></tr>' +
+              (st.totalOutside > 0
+                ? '<tr class="tally-highlight"><td class="font-extra text-amber">Outside Money Added <span class="badge badge-cash">Outside</span></td><td class="text-right font-extra text-amber">' + formatINR(st.totalOutside) + '</td><td class="text-right text-muted">—</td></tr>'
+                : '') +
+              '<tr><td>Total Loan Amount (Repayable)</td><td class="text-right text-muted">—</td><td class="text-right font-bold">' + formatINR(st.totals.loanAmt) + '</td></tr>' +
+              '<tr><td>Daily / Business Expenses</td><td class="text-right text-muted">—</td><td class="text-right font-bold text-rose">' + formatINR(st.totals.dailyExp) + '</td></tr>' +
+              '<tr><td>House Expenses</td><td class="text-right text-muted">—</td><td class="text-right font-bold" style="color:#c2410c;">' + formatINR(st.totals.houseExp) + '</td></tr>' +
+              '<tr><td>Borrowed Interest Paid</td><td class="text-right text-muted">—</td><td class="text-right font-bold" style="color:#7e22ce;">' + formatINR(st.totals.borrowIntExp) + '</td></tr>' +
+              '<tr><td>Chit Amount Payments</td><td class="text-right text-muted">—</td><td class="text-right font-bold" style="color:#0e7490;">' + formatINR(st.totals.chitExp) + '</td></tr>' +
+              '<tr><td>Investment</td><td class="text-right text-muted">—</td><td class="text-right font-bold" style="color:#1d4ed8;">' + formatINR(st.totals.investExp) + '</td></tr>' +
+              (st.totalWithdraw > 0
+                ? '<tr><td>Withdrawals</td><td class="text-right text-muted">—</td><td class="text-right font-bold text-rose">' + formatINR(st.totalWithdraw) + '</td></tr>'
+                : '') +
+              '<tr style="background:#f8fafc;border-top:2px solid #cbd5e1;"><td class="font-extra">Totals</td><td class="text-right font-extra text-emerald">' + formatINR(st.totalIN) + '</td><td class="text-right font-extra text-rose">' + formatINR(st.totalOUT) + '</td></tr>' +
+            '</tbody>' +
+          '</table>' +
+          '<div style="background:#0f172a;color:#fff;padding:12px 14px;" class="row-between">' +
+            '<div>' +
+              '<div class="text-xs font-bold" style="color:#6ee7b7;text-transform:uppercase;">Closing Balance (Next Week Opening)</div>' +
+              '<div class="text-xl font-extra" style="margin-top:2px;">' + formatINR(st.tallyClosing) + '</div>' +
+            '</div>' +
+            '<div class="text-right">' +
+              '<span class="badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">' + (st.tallyClosing === st.closingBag.total ? '✓ Tally Verified' : 'Check Bag') + '</span>' +
+              '<div class="text-xs" style="color:#cbd5e1;margin-top:4px;">C: ' + formatINR(st.closingBag.cash) + ' &bull; O: ' + formatINR(st.closingBag.online) + '</div>' +
+            '</div>' +
+          '</div></div>' +
+        '</div>' +
+
+        '<div class="section">' +
+          '<div class="section-head">' +
+            '<div class="section-title">3. Weekly Expenses &amp; Notes (' + st.weekExps.length + ')</div>' +
+            '<button class="btn btn-xs btn-rose" onclick="openExpenseModal(\'' + selectedWeekStartISO + '\')">+ Add Expense</button>' +
+          '</div>' +
+          '<div class="card" style="padding:0;overflow:hidden;">' +
+            (st.weekExps.length === 0
+              ? '<div class="empty-box">No expenses logged this week.</div>'
+              : st.weekExps.map(e =>
+                  '<div class="list-item">' +
+                    '<div>' +
+                      '<div class="row" style="gap:5px;flex-wrap:wrap;"><span class="font-bold text-sm">' + escapeHTML(e.notes || 'Expense') + '</span>' + expCatBadge(e.category) + modeBadge(e.mode) + '</div>' +
+                      '<div class="text-xs text-muted">' + formatDateShort(e.date) + ' (' + DAY_SHORT[getDayName(e.date)] + ')</div>' +
+                    '</div>' +
+                    '<div class="row" style="gap:8px;">' +
+                      '<span class="font-extra text-rose">-' + formatINR(e.amount) + '</span>' +
+                      '<button class="btn btn-xs btn-soft" onclick="confirmDeleteExpense(\'' + e.id + '\')">Del</button>' +
+                    '</div>' +
+                  '</div>'
+                ).join('')) +
+          '</div>' +
+        '</div>';
+
+      return (
+        '<div class="card row-between">' +
+          '<button class="btn btn-sm btn-soft" onclick="selectedWeekStartISO=addDays(selectedWeekStartISO,-7);renderApp();">&lsaquo;</button>' +
+          '<div style="text-align:center;">' +
+            '<div class="text-xs font-bold text-emerald" style="text-transform:uppercase;">Weekly Summary (Sun – Sat)</div>' +
+            '<div class="font-extra text-sm">' + formatWeekRange(selectedWeekStartISO) + '</div>' +
+          '</div>' +
+          '<button class="btn btn-sm btn-soft" onclick="selectedWeekStartISO=addDays(selectedWeekStartISO,7);renderApp();">&rsaquo;</button>' +
+        '</div>' +
+        '<div class="grid-2 section">' +
+          '<button class="btn btn-sm ' + (summaryMode === 'week' ? 'btn-dark' : 'btn-soft') + '" onclick="summaryMode=\'week\';renderApp();">This Week</button>' +
+          '<button class="btn btn-sm ' + (summaryMode === 'all' ? 'btn-dark' : 'btn-soft') + '" onclick="summaryMode=\'all\';renderApp();">All Weeks (' + allWeeks.length + ')</button>' +
+        '</div>' +
+        (summaryMode === 'all' ? allWeeksHTML : thisWeekHTML)
+      );
+    }
+
+    /* =========================================================================
+       11. TAB 5: DRIVE & PRIVATE BACKUP (JSON, 3 CSVs, LAZY GOOGLE DRIVE SYNC)
+       ========================================================================= */
+    function renderDriveTab() {
+      return (
+        '<div class="card" style="background:#ecfdf5;border-color:#a7f3d0;">' +
+          '<div class="font-extra text-sm text-emerald">Private Single-User Storage</div>' +
+          '<div class="text-xs" style="color:#065f46;margin-top:4px;">Your loans, collections, expenses, and Bag stay strictly on your device and your own Google Drive.</div>' +
+        '</div>' +
+
+        '<div class="card section">' +
+          '<div class="font-extra text-sm" style="margin-bottom:10px;">1. Backup &amp; Google Sheets CSV</div>' +
+          '<div style="display:flex;flex-direction:column;gap:8px;">' +
+            '<button class="btn btn-primary btn-full" onclick="downloadJSONBackup()">Download Full Backup (.json)</button>' +
+            '<label class="btn btn-soft btn-full" style="cursor:pointer;">Restore from Backup (.json)<input type="file" accept=".json,application/json" style="display:none;" onchange="handleRestoreFile(event)" /></label>' +
+            '<button class="btn btn-soft btn-full" onclick="exportWeeklySummaryCSV()">Export Weekly Summary &amp; Tally (.csv)</button>' +
+            '<button class="btn btn-soft btn-full" onclick="exportLoansCSV()">Export Loans &amp; Collections (.csv)</button>' +
+            '<button class="btn btn-soft btn-full" onclick="exportExpensesBagCSV()">Export Expenses &amp; Bag Ledger (.csv)</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card section">' +
+          '<div class="row-between" style="margin-bottom:6px;">' +
+            '<div class="font-extra text-sm">2. Direct Google Drive Sync</div>' +
+            '<span class="text-xs font-bold ' + (driveAccessToken ? 'text-emerald' : 'text-muted') + '">' + (driveAccessToken ? '● Connected' : '○ Offline') + '</span>' +
+          '</div>' +
+          '<div class="text-xs text-muted" style="margin-bottom:10px;">Sync directly to <strong>' + DRIVE_FILENAME + '</strong> using your Google OAuth Client ID.</div>' +
+          '<div class="field">' +
+            '<label>Google OAuth Client ID</label>' +
+            '<input class="input" placeholder="xxxxxxxx.apps.googleusercontent.com" value="' + escapeHTML(appSettings.googleClientId || '') + '" onchange="saveClientId(this.value)" />' +
+          '</div>' +
+          '<div class="text-xs text-muted" style="margin-bottom:10px;">Last Synced: <strong>' + formatDateTime(appSettings.lastSyncedAt) + '</strong></div>' +
+          '<button class="btn btn-dark btn-full" onclick="connectGoogleDrive()">' + (driveAccessToken ? 'Reconnect Google Drive' : 'Connect Google Drive') + '</button>' +
+          '<div class="grid-2" style="margin-top:8px;">' +
+            '<button class="btn btn-green-soft" onclick="pushToDrive()" ' + (driveBusy ? 'disabled' : '') + '>↑ Push to Drive</button>' +
+            '<button class="btn btn-indigo" onclick="pullFromDrive()" ' + (driveBusy ? 'disabled' : '') + '>↓ Pull from Drive</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card section">' +
+          '<div class="font-extra text-sm" style="margin-bottom:10px;">3. Data Controls</div>' +
+          '<div class="grid-2">' +
+            '<button class="btn btn-amber" onclick="confirmLoadSample()">Load Sample Data</button>' +
+            '<button class="btn btn-rose" onclick="confirmWipeAll()">Clear All Data</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    /* =========================================================================
+       12. MODALS: + NEW LOAN (AUTO 20% INTEREST & MULTI-ACCOUNT), COLLECT, EXPENSE, BAG, DETAIL
+       ========================================================================= */
+    let loanModalState = { interestManual: false, serviceManual: false };
+    let saveAndAddAnother = false;
+
+    function getUniqueCustomersList() {
+      const map = {};
+      appData.loans.forEach(l => {
+        const key = normCustomerName(l.customerName);
+        if (!key) return;
+        const m = getLoanMetrics(l);
+        if (!map[key]) {
+          map[key] = {
+            key,
+            customerName: l.customerName.trim(),
+            phone: l.phone || '',
+            collectionDay: l.collectionDay || 'Sunday',
+            totalLoans: 0,
+            activeLoans: 0,
+            activeBalance: 0
+          };
+        }
+        if (l.phone && !map[key].phone) map[key].phone = l.phone;
+        map[key].totalLoans++;
+        if (!m.isSettled) {
+          map[key].activeLoans++;
+          map[key].activeBalance += m.balanceRemaining;
+        }
+      });
+      return Object.values(map).sort((a, b) => a.customerName.localeCompare(b.customerName));
+    }
+
+    function openLoanModal(editId, presetDay, presetDate, presetExisting, presetCustomer) {
+      saveAndAddAnother = false;
+      const ex = editId ? appData.loans.find(l => l.id === editId) : null;
+      const pc = !ex && presetCustomer ? presetCustomer : null;
+      const defName = ex ? ex.customerName : (pc ? pc.customerName : '');
+      const defPhone = ex ? ex.phone : (pc ? pc.phone : '');
+      const defDay = ex ? ex.collectionDay : (pc && pc.collectionDay ? pc.collectionDay : (presetDay || (COLLECTION_DAYS.indexOf(selectedCollectDay) >= 0 ? selectedCollectDay : 'Sunday')));
+      const defDate = ex ? ex.startDate : (presetDate || todayISO());
+      const initExisting = ex ? Boolean(ex.isExisting) : Boolean(presetExisting);
+      const initOpeningPaid = ex ? (Number(ex.openingPaid) || 0) : 0;
+      const initFace = ex ? (Number(ex.faceAmount) || 1000) : 1000;
+      const autoInt = Math.round(initFace * 0.20);
+      const initInt = ex ? Math.max(0, (Number(ex.totalRepayable) || 0) - initFace) : autoInt;
+      const autoSrv = Math.round(initFace * 0.02);
+      const initSrv = ex ? (Number(ex.deduction) || 0) : autoSrv;
+      const initMode = ex ? (ex.givingMode || 'Cash') : 'Cash';
+      const initGiven = Math.max(0, initFace - initSrv);
+      const initSplitCash = ex && ex.givingMode === 'Split' ? (Number(ex.givingCash) || 0) : Math.floor(initGiven / 2);
+      const initSplitOnline = ex && ex.givingMode === 'Split' ? (Number(ex.givingOnline) || 0) : Math.ceil(initGiven / 2);
+      const initWeeks = ex ? (Number(ex.weeks) || 10) : 10;
+      const initWeekly = Math.round((initFace + initInt) / Math.max(1, initWeeks));
+      const initWeeksPaid = initWeekly > 0 ? Math.floor(initOpeningPaid / initWeekly) : 0;
+
+      loanModalState = {
+        interestManual: Boolean(ex && initInt !== autoInt),
+        serviceManual: Boolean(ex && initSrv !== autoSrv)
+      };
+
+      const existingCustomers = !ex ? getUniqueCustomersList() : [];
+      const selectedCustKey = pc ? normCustomerName(pc.customerName) : '';
+      const existingPickerHTML = (!ex && existingCustomers.length > 0)
+        ? '<div class="field" style="background:#f0fdf4;border:1px solid #bbf7d0;padding:9px 10px;border-radius:11px;">' +
+            '<label style="color:#065f46;">Add Another Loan for Existing Customer (Optional)</label>' +
+            '<select class="select" id="f-existing-cust" onchange="onSelectExistingCustomer(this.value)">' +
+              '<option value="">-- New Customer (Type below) --</option>' +
+              existingCustomers.map(c =>
+                '<option value="' + escapeHTML(c.key) + '"' + (selectedCustKey === c.key ? ' selected' : '') + '>' +
+                  escapeHTML(c.customerName) + ' (' + c.activeLoans + ' active, ' + c.totalLoans + ' total &bull; ' + DAY_SHORT[c.collectionDay] + ')' +
+                '</option>'
+              ).join('') +
+            '</select>' +
+            '<div id="f-cust-multi-info" class="text-xs font-extra text-emerald" style="display:none;margin-top:6px;"></div>' +
+          '</div>'
+        : '<div id="f-cust-multi-info" class="text-xs font-extra text-emerald" style="display:none;margin-bottom:8px;"></div>';
+
+      const datalistHTML = existingCustomers.length > 0
+        ? '<datalist id="existing-cust-datalist">' + existingCustomers.map(c => '<option value="' + escapeHTML(c.customerName) + '"></option>').join('') + '</datalist>'
+        : '';
+
+      const body =
+        '<form onsubmit="handleSaveLoan(event,\'' + (editId || '') + '\')">' +
+          existingPickerHTML +
+          '<label style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:11px;cursor:pointer;">' +
+            '<input type="checkbox" id="f-existing" name="isExisting" style="width:18px;height:18px;accent-color:#059669;"' + (initExisting ? ' checked' : '') + ' onchange="onExistingToggle()" />' +
+            '<div>' +
+              '<div class="font-extra text-sm">Old / Existing Loan (From Notebook)</div>' +
+              '<div class="text-xs text-muted">Does not deduct from Bag or Weekly Tally</div>' +
+            '</div>' +
+          '</label>' +
+          '<div id="f-existing-banner" class="card" style="display:none;margin-bottom:11px;padding:9px 11px;background:#ecfdf5;border-color:#6ee7b7;color:#065f46;font-size:11px;font-weight:600;">' +
+            'Notebook Record: This will NOT deduct from your Cash/Online Bag and will NOT affect your Weekly Summary tally. Only future collections you log will be added to your Bag &amp; Weekly Summary.' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Customer Name *</label><input class="input" id="f-cust-name" name="customerName" list="existing-cust-datalist" required value="' + escapeHTML(defName) + '" oninput="onCustomerNameInput()" placeholder="e.g., Ramesh" />' + datalistHTML + '</div>' +
+            '<div class="field"><label>Phone (Optional)</label><input class="input" id="f-cust-phone" name="phone" type="tel" value="' + escapeHTML(defPhone) + '" placeholder="98450..." /></div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Collection Day *</label><select class="select" id="f-cust-day" name="collectionDay">' +
+              COLLECTION_DAYS.map(d => '<option value="' + d + '"' + (defDay === d ? ' selected' : '') + '>' + d + '</option>').join('') +
+            '</select></div>' +
+            '<div class="field"><label>Date *</label><input class="input" id="f-date" name="startDate" type="date" required value="' + defDate + '" onchange="updateLoanPreview()" /></div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label>Loan Amount (₹) *</label>' +
+            '<input class="input" id="f-face" name="faceAmount" type="number" min="1" step="any" required value="' + initFace + '" oninput="onLoanFaceInput()" style="font-size:16px;font-weight:800;" />' +
+            '<div class="row-wrap" style="margin-top:6px;">' +
+              [1000, 2000, 3000, 5000, 10000].map(a => '<button type="button" class="chip" onclick="setLoanPreset(' + a + ')">' + formatINR(a) + '</button>').join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field">' +
+              '<div class="row-between"><label style="margin:0;color:#065f46;">Interest (20% Auto)</label><button type="button" id="btn-reset-int" onclick="resetInterest20()" class="text-xs font-extra text-emerald" style="display:none;text-decoration:underline;">Reset 20%</button></div>' +
+              '<input class="input" id="f-int" name="interestAmount" type="number" min="0" step="any" required value="' + initInt + '" oninput="onLoanIntManual()" style="margin-top:4px;border-color:#6ee7b7;background:#ecfdf5;" />' +
+            '</div>' +
+            '<div class="field">' +
+              '<div class="row-between"><label style="margin:0;">Service Charge (₹)</label><button type="button" onclick="setServiceZero()" class="text-xs font-bold text-muted" style="text-decoration:underline;">₹0</button></div>' +
+              '<input class="input" id="f-srv" name="deduction" type="number" min="0" step="any" value="' + initSrv + '" oninput="loanModalState.serviceManual=true;updateLoanPreview();" style="margin-top:4px;" />' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field">' +
+              '<div class="row-between"><label style="margin:0;">Weeks *</label><div class="row" style="gap:4px;"><button type="button" class="chip" style="padding:2px 6px;" onclick="setWeeksPreset(10)">10w</button><button type="button" class="chip" style="padding:2px 6px;" onclick="setWeeksPreset(12)">12w</button></div></div>' +
+              '<input class="input" id="f-weeks" name="weeks" type="number" min="1" max="104" required value="' + initWeeks + '" oninput="updateLoanPreview()" style="margin-top:4px;" />' +
+            '</div>' +
+            '<div class="field" id="f-gmode-wrap"><label>Giving Mode *</label><select class="select" id="f-gmode" name="givingMode" onchange="onGivingModeChange()">' +
+              '<option value="Cash"' + (initMode === 'Cash' ? ' selected' : '') + '>Cash (Cash Bag)</option>' +
+              '<option value="Online"' + (initMode === 'Online' ? ' selected' : '') + '>Online (Online Bag)</option>' +
+              '<option value="Collection Cash"' + (initMode === 'Collection Cash' ? ' selected' : '') + '>Collection Amount (Cash)</option>' +
+              '<option value="Collection Online"' + (initMode === 'Collection Online' ? ' selected' : '') + '>Collection Amount (Online)</option>' +
+              '<option value="Split"' + (initMode === 'Split' ? ' selected' : '') + '>Split (Cash + Online)</option>' +
+            '</select></div>' +
+          '</div>' +
+          '<div id="f-existing-box" class="card" style="display:none;margin-bottom:11px;background:#f8fafc;border-color:#cbd5e1;">' +
+            '<div class="grid-2">' +
+              '<div class="field" style="margin:0;"><label>Weeks Already Paid</label><input class="input" id="f-weeks-paid" type="number" min="0" max="104" value="' + initWeeksPaid + '" oninput="onWeeksPaidInput()" /></div>' +
+              '<div class="field" style="margin:0;"><label>Already Paid So Far (₹)</label><input class="input" id="f-opening-paid" name="openingPaid" type="number" min="0" step="any" value="' + initOpeningPaid + '" oninput="updateLoanPreview()" /></div>' +
+            '</div>' +
+            '<div id="f-existing-rem" class="text-xs font-extra text-emerald" style="margin-top:8px;"></div>' +
+          '</div>' +
+          '<div id="f-col-info" class="card" style="display:none;margin-bottom:11px;background:#fffbeb;border-color:#fde68a;">' +
+            '<div class="text-xs font-bold text-amber">Giving from Collected Money</div>' +
+            '<div id="f-col-avail" class="text-xs text-muted" style="margin-top:2px;"></div>' +
+          '</div>' +
+          '<div id="f-split-box" class="grid-2" style="display:none;margin-bottom:11px;">' +
+            '<div class="field" style="margin:0;"><label class="text-amber">Cash Given (₹)</label><input class="input" id="f-gcash" name="givingCash" type="number" min="0" step="any" value="' + initSplitCash + '" oninput="onSplitCashInput()" /></div>' +
+            '<div class="field" style="margin:0;"><label class="text-indigo">Online Given (₹)</label><input class="input" id="f-gonline" name="givingOnline" type="number" min="0" step="any" value="' + initSplitOnline + '" /></div>' +
+          '</div>' +
+          '<div class="dark-card" style="margin-bottom:11px;">' +
+            '<div class="grid-3" style="text-align:center;">' +
+              '<div><div class="text-xs" style="color:#94a3b8;">Net Given</div><div id="p-given" class="font-extra">' + formatINR(initGiven) + '</div></div>' +
+              '<div><div class="text-xs" style="color:#94a3b8;">Total Repay</div><div id="p-repay" class="font-extra" style="color:#6ee7b7;">' + formatINR(initFace + initInt) + '</div></div>' +
+              '<div><div class="text-xs" style="color:#94a3b8;">Weekly</div><div id="p-weekly" class="font-extra" style="color:#fde68a;">' + formatINR(initWeekly) + '/wk</div></div>' +
+            '</div>' +
+            '<div id="p-detail" class="text-xs" style="text-align:center;color:#cbd5e1;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.12);">' +
+              'Loan ' + formatINR(initFace) + ' + Interest ' + formatINR(initInt) + ' &bull; Service ' + formatINR(initSrv) +
+            '</div>' +
+          '</div>' +
+          '<div class="field"><label>Notes</label><input class="input" name="notes" value="' + escapeHTML(ex ? ex.notes : '') + '" placeholder="Shop / reference..." /></div>' +
+          (editId
+            ? '<button type="submit" class="btn btn-primary btn-full">Update Loan</button>'
+            : '<div class="grid-2">' +
+                '<button type="submit" onclick="saveAndAddAnother=false;" class="btn btn-primary">Save Loan</button>' +
+                '<button type="submit" onclick="saveAndAddAnother=true;" class="btn btn-dark">Save &amp; Add Another</button>' +
+              '</div>') +
+        '</form>';
+
+      openSheet(ex ? 'Edit Loan' : (pc ? 'Add Another Loan — ' + escapeHTML(pc.customerName) : (initExisting ? 'Add Old / Existing Loan' : 'Add New Weekly Loan')), body);
+      onExistingToggle();
+      onCustomerNameInput();
+    }
+
+    function onSelectExistingCustomer(custKey) {
+      const infoEl = document.getElementById('f-cust-multi-info');
+      if (!custKey) {
+        if (infoEl) infoEl.style.display = 'none';
+        return;
+      }
+      const list = getUniqueCustomersList();
+      const c = list.find(x => x.key === custKey);
+      if (!c) return;
+      const nameEl = document.getElementById('f-cust-name');
+      const phoneEl = document.getElementById('f-cust-phone');
+      const dayEl = document.getElementById('f-cust-day');
+      if (nameEl) nameEl.value = c.customerName;
+      if (phoneEl) phoneEl.value = c.phone || '';
+      if (dayEl && c.collectionDay) dayEl.value = c.collectionDay;
+      onCustomerNameInput();
+    }
+
+    function onCustomerNameInput() {
+      const nameEl = document.getElementById('f-cust-name');
+      const infoEl = document.getElementById('f-cust-multi-info');
+      const selEl = document.getElementById('f-existing-cust');
+      if (!nameEl || !infoEl) return;
+      const key = normCustomerName(nameEl.value);
+      const list = getUniqueCustomersList();
+      const match = key ? list.find(x => x.key === key) : null;
+      if (selEl) selEl.value = match ? match.key : '';
+      if (match) {
+        const nextNum = match.totalLoans + 1;
+        infoEl.style.display = 'block';
+        infoEl.textContent = 'Adding Account #' + nextNum + ' for ' + match.customerName +
+          ' (' + match.activeLoans + ' active loan' + (match.activeLoans === 1 ? '' : 's') +
+          (match.activeBalance > 0 ? ' • Ongoing Bal ' + formatINR(match.activeBalance) : '') + ')';
+      } else {
+        infoEl.style.display = 'none';
+      }
+    }
+
+    function onExistingToggle() {
+      const chk = document.getElementById('f-existing');
+      const isEx = Boolean(chk && chk.checked);
+      const banner = document.getElementById('f-existing-banner');
+      const exBox = document.getElementById('f-existing-box');
+      const gWrap = document.getElementById('f-gmode-wrap');
+      const colInfo = document.getElementById('f-col-info');
+      const splitBox = document.getElementById('f-split-box');
+      if (banner) banner.style.display = isEx ? 'block' : 'none';
+      if (exBox) exBox.style.display = isEx ? 'block' : 'none';
+      if (gWrap) gWrap.style.display = isEx ? 'none' : 'block';
+      if (isEx) {
+        if (colInfo) colInfo.style.display = 'none';
+        if (splitBox) splitBox.style.display = 'none';
+        updateLoanPreview();
+      } else {
+        onGivingModeChange();
+      }
+    }
+
+    function onWeeksPaidInput() {
+      const face = Number(document.getElementById('f-face').value) || 0;
+      const intAmt = Math.max(0, Number(document.getElementById('f-int').value) || 0);
+      const weeks = Math.max(1, Number(document.getElementById('f-weeks').value) || 1);
+      const weekly = Math.round((face + intAmt) / weeks);
+      const wp = Math.max(0, Number(document.getElementById('f-weeks-paid').value) || 0);
+      const opEl = document.getElementById('f-opening-paid');
+      if (opEl) opEl.value = Math.min(face + intAmt, wp * weekly);
+      updateLoanPreview();
+    }
+
+    function onGivingModeChange() {
+      const modeEl = document.getElementById('f-gmode');
+      const colInfo = document.getElementById('f-col-info');
+      const splitBox = document.getElementById('f-split-box');
+      if (!modeEl || !colInfo || !splitBox) return;
+      const mode = modeEl.value;
+      const isCol = mode === 'Collection Cash' || mode === 'Collection Online';
+      colInfo.style.display = isCol ? 'block' : 'none';
+      splitBox.style.display = mode === 'Split' ? 'grid' : 'none';
+      if (mode === 'Split') {
+        const face = Number(document.getElementById('f-face').value) || 0;
+        const srv = Math.max(0, Number(document.getElementById('f-srv').value) || 0);
+        const given = Math.max(0, face - srv);
+        const gc = document.getElementById('f-gcash');
+        const go = document.getElementById('f-gonline');
+        if (gc && go && ((Number(gc.value) || 0) + (Number(go.value) || 0) !== given)) {
+          gc.value = Math.floor(given / 2);
+          go.value = Math.ceil(given / 2);
+        }
+      }
+      updateLoanPreview();
+    }
+
+    function onSplitCashInput() {
+      const face = Number(document.getElementById('f-face').value) || 0;
+      const srv = Math.max(0, Number(document.getElementById('f-srv').value) || 0);
+      const given = Math.max(0, face - srv);
+      const gc = Number(document.getElementById('f-gcash').value) || 0;
+      const go = document.getElementById('f-gonline');
+      if (go) go.value = Math.max(0, given - gc);
+    }
+
+    function setLoanPreset(amt) {
+      document.getElementById('f-face').value = amt;
+      onLoanFaceInput();
+    }
+    function setWeeksPreset(w) {
+      document.getElementById('f-weeks').value = w;
+      updateLoanPreview();
+    }
+    function setServiceZero() {
+      loanModalState.serviceManual = true;
+      document.getElementById('f-srv').value = 0;
+      updateLoanPreview();
+    }
+    function resetInterest20() {
+      loanModalState.interestManual = false;
+      const face = Number(document.getElementById('f-face').value) || 0;
+      document.getElementById('f-int').value = Math.round(face * 0.20);
+      updateLoanPreview();
+    }
+    function onLoanFaceInput() {
+      const face = Number(document.getElementById('f-face').value) || 0;
+      if (!loanModalState.interestManual) document.getElementById('f-int').value = Math.round(face * 0.20);
+      if (!loanModalState.serviceManual) document.getElementById('f-srv').value = Math.round(face * 0.02);
+      updateLoanPreview();
+    }
+    function onLoanIntManual() {
+      const face = Number(document.getElementById('f-face').value) || 0;
+      const cur = Number(document.getElementById('f-int').value) || 0;
+      loanModalState.interestManual = cur !== Math.round(face * 0.20);
+      updateLoanPreview();
+    }
+    function updateLoanPreview() {
+      const face = Number(document.getElementById('f-face').value) || 0;
+      const intAmt = Math.max(0, Number(document.getElementById('f-int').value) || 0);
+      const srv = Math.max(0, Number(document.getElementById('f-srv').value) || 0);
+      const weeks = Math.max(1, Number(document.getElementById('f-weeks').value) || 1);
+      const given = Math.max(0, face - srv);
+      const repay = face + intAmt;
+      const weekly = Math.round(repay / weeks);
+      document.getElementById('btn-reset-int').style.display = loanModalState.interestManual ? 'inline' : 'none';
+      document.getElementById('p-given').textContent = formatINR(given);
+      document.getElementById('p-repay').textContent = formatINR(repay);
+      document.getElementById('p-weekly').textContent = formatINR(weekly) + '/wk';
+      document.getElementById('p-detail').textContent = 'Loan ' + formatINR(face) + ' + Interest ' + formatINR(intAmt) + ' • Service ' + formatINR(srv);
+
+      const remEl = document.getElementById('f-existing-rem');
+      const opEl = document.getElementById('f-opening-paid');
+      if (remEl && opEl) {
+        const op = Math.max(0, Number(opEl.value) || 0);
+        const rem = Math.max(0, repay - op);
+        const weeksLeft = weekly > 0 ? Math.ceil(rem / weekly) : 0;
+        remEl.textContent = 'Remaining Balance to Collect: ' + formatINR(rem) + ' (' + weeksLeft + ' week' + (weeksLeft === 1 ? '' : 's') + ' left)';
+      }
+
+      const availEl = document.getElementById('f-col-avail');
+      const dateEl = document.getElementById('f-date');
+      if (availEl && dateEl) {
+        const dISO = dateEl.value || todayISO();
+        const dayCols = appData.collections.filter(c => c.date === dISO);
+        const colCash = dayCols.reduce((s, c) => s + (Number(c.cashAmount) || 0), 0);
+        const colOnline = dayCols.reduce((s, c) => s + (Number(c.onlineAmount) || 0), 0);
+        availEl.textContent = 'Collected on ' + formatDateShort(dISO) + ': Cash ' + formatINR(colCash) + ' • Online ' + formatINR(colOnline) + ' (Deducts ' + formatINR(given) + ' from matching Bag)';
+      }
+    }
+
+    function handleSaveLoan(e, editId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const isExisting = Boolean(fd.get('isExisting'));
+      const openingPaid = isExisting ? Math.max(0, Number(fd.get('openingPaid')) || 0) : 0;
+      const customerName = String(fd.get('customerName') || '').trim();
+      const faceAmount = Number(fd.get('faceAmount')) || 0;
+      const interestAmount = Math.max(0, Number(fd.get('interestAmount')) || 0);
+      const deduction = Math.max(0, Number(fd.get('deduction')) || 0);
+      const amountGiven = Math.max(0, faceAmount - deduction);
+      const totalRepayable = faceAmount + interestAmount;
+      const weeks = Math.max(1, Number(fd.get('weeks')) || 10);
+      let givingMode = isExisting ? 'Notebook' : (fd.get('givingMode') || 'Cash');
+      let givingCash = 0, givingOnline = 0;
+
+      if (!isExisting) {
+        if (givingMode === 'Split') {
+          givingCash = Math.max(0, Number(fd.get('givingCash')) || 0);
+          givingOnline = Math.max(0, Number(fd.get('givingOnline')) || 0);
+          if (Math.round(givingCash + givingOnline) !== Math.round(amountGiven)) {
+            showToast('Split Cash + Online must equal Net Given (' + formatINR(amountGiven) + ').', 'error');
+            return;
+          }
+        } else if (givingMode === 'Online' || givingMode === 'Collection Online') {
+          givingOnline = amountGiven;
+        } else {
+          givingCash = amountGiven;
+        }
+      }
+
+      if (!customerName || faceAmount <= 0) { showToast('Enter customer name and loan amount.', 'error'); return; }
+
+      const record = {
+        customerName,
+        phone: String(fd.get('phone') || '').trim(),
+        collectionDay: fd.get('collectionDay') || 'Sunday',
+        startDate: fd.get('startDate') || todayISO(),
+        isExisting, openingPaid,
+        faceAmount, deduction, amountGiven, givingMode, givingCash, givingOnline, totalRepayable, weeks,
+        notes: String(fd.get('notes') || '').trim()
+      };
+
+      if (editId) {
+        const idx = appData.loans.findIndex(l => l.id === editId);
+        if (idx >= 0) {
+          appData.loans[idx] = Object.assign({}, appData.loans[idx], record);
+          if (getLoanMetrics(appData.loans[idx]).balanceRemaining <= 0) appData.loans[idx].status = 'settled';
+        }
+        saveData(); closeModal(); renderApp(); showToast('Loan updated.');
+      } else {
+        const newLoan = Object.assign({
+          id: genId('loan'),
+          status: openingPaid >= totalRepayable ? 'settled' : 'active',
+          createdAt: new Date().toISOString()
+        }, record);
+        appData.loans.unshift(newLoan);
+        saveData(); renderApp();
+        showToast(isExisting
+          ? 'Old record saved — Remaining ' + formatINR(Math.max(0, totalRepayable - openingPaid)) + ' (Bag unchanged).'
+          : 'Loan saved — ' + formatINR(amountGiven) + ' given via ' + givingMode + '.');
+        if (saveAndAddAnother) {
+          openLoanModal('', record.collectionDay, record.startDate, isExisting);
+        } else {
+          closeModal();
+        }
+      }
+    }
+
+    // Collect Payment Modal
+    let collectMode = 'Cash';
+
+    function openCollectModal(loanId) {
+      const loan = appData.loans.find(l => l.id === loanId);
+      if (!loan) return;
+      collectMode = 'Cash';
+      const m = getLoanMetrics(loan);
+      const sug = Math.min(m.weeklyInstallment, m.balanceRemaining);
+
+      const body =
+        '<form onsubmit="handleSaveCollection(event,\'' + loan.id + '\')">' +
+          '<div class="text-xs text-muted" style="margin-bottom:10px;">' + escapeHTML(loan.customerName) + ' &bull; Balance: <strong>' + formatINR(m.balanceRemaining) + '</strong></div>' +
+          '<div class="grid-3" style="margin-bottom:12px;">' +
+            '<button type="button" id="cm-cash" class="btn btn-sm btn-amber" onclick="setCollectMode(\'Cash\')">Cash</button>' +
+            '<button type="button" id="cm-online" class="btn btn-sm btn-soft" onclick="setCollectMode(\'Online\')">Online</button>' +
+            '<button type="button" id="cm-split" class="btn btn-sm btn-soft" onclick="setCollectMode(\'Split\')">Cash + Online</button>' +
+          '</div>' +
+          '<div id="cm-single" class="field">' +
+            '<label id="cm-single-lbl">Cash Amount (₹) &rarr; Cash Bag *</label>' +
+            '<input class="input" id="cm-amt" type="number" min="1" step="any" value="' + sug + '" style="font-size:17px;font-weight:800;" />' +
+          '</div>' +
+          '<div id="cm-split-box" class="grid-2" style="display:none;margin-bottom:11px;">' +
+            '<div class="field" style="margin:0;"><label class="text-amber">Cash &rarr; Cash Bag</label><input class="input" id="cm-scash" type="number" min="0" step="any" value="' + Math.floor(sug / 2) + '" /></div>' +
+            '<div class="field" style="margin:0;"><label class="text-indigo">Online &rarr; Online Bag</label><input class="input" id="cm-sonline" type="number" min="0" step="any" value="' + Math.ceil(sug / 2) + '" /></div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Date *</label><input class="input" name="date" type="date" required value="' + todayISO() + '" /></div>' +
+            '<div class="field"><label>Notes</label><input class="input" name="notes" placeholder="Wk ' + (m.weeksPaid + 1) + '..." /></div>' +
+          '</div>' +
+          '<button type="submit" class="btn btn-primary btn-full">Save Collection to Bag</button>' +
+        '</form>';
+
+      openSheet('Collect Payment', body);
+    }
+
+    function setCollectMode(mode) {
+      collectMode = mode;
+      document.getElementById('cm-cash').className = 'btn btn-sm ' + (mode === 'Cash' ? 'btn-amber' : 'btn-soft');
+      document.getElementById('cm-online').className = 'btn btn-sm ' + (mode === 'Online' ? 'btn-indigo' : 'btn-soft');
+      document.getElementById('cm-split').className = 'btn btn-sm ' + (mode === 'Split' ? 'btn-primary' : 'btn-soft');
+      document.getElementById('cm-single').style.display = mode === 'Split' ? 'none' : 'block';
+      document.getElementById('cm-split-box').style.display = mode === 'Split' ? 'grid' : 'none';
+      if (mode !== 'Split') {
+        document.getElementById('cm-single-lbl').textContent = mode === 'Cash' ? 'Cash Amount (₹) → Cash Bag *' : 'Online Amount (₹) → Online Bag *';
+      }
+    }
+
+    function handleSaveCollection(e, loanId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      let cashAmount = 0, onlineAmount = 0;
+      if (collectMode === 'Cash') cashAmount = Number(document.getElementById('cm-amt').value) || 0;
+      else if (collectMode === 'Online') onlineAmount = Number(document.getElementById('cm-amt').value) || 0;
+      else {
+        cashAmount = Number(document.getElementById('cm-scash').value) || 0;
+        onlineAmount = Number(document.getElementById('cm-sonline').value) || 0;
+      }
+      const total = cashAmount + onlineAmount;
+      if (total <= 0) { showToast('Enter amount greater than ₹0.', 'error'); return; }
+
+      appData.collections.unshift({
+        id: genId('col'), loanId, date: fd.get('date') || todayISO(),
+        cashAmount, onlineAmount,
+        notes: String(fd.get('notes') || '').trim(),
+        createdAt: new Date().toISOString()
+      });
+
+      const loan = appData.loans.find(l => l.id === loanId);
+      let settled = false;
+      if (loan && getLoanMetrics(loan).balanceRemaining <= 0) { loan.status = 'settled'; settled = true; }
+
+      saveData(); closeModal(); renderApp();
+      showToast(settled ? 'Collected ' + formatINR(total) + ' — Loan Settled!' : 'Collected ' + formatINR(total) + ' into Bag.');
+    }
+
+    // Expense Modal
+    let selectedExpCat = 'daily';
+
+    function openExpenseModal(defaultDate, defaultCategory) {
+      selectedExpCat = defaultCategory && EXPENSE_CATEGORIES[defaultCategory] ? defaultCategory : 'daily';
+      const body =
+        '<form onsubmit="handleSaveExpense(event)">' +
+          '<input type="hidden" id="exp-cat-input" name="category" value="' + selectedExpCat + '" />' +
+          '<div class="field">' +
+            '<label>Expense Category *</label>' +
+            '<div class="grid-2" id="exp-cat-pills">' +
+              EXPENSE_CAT_LIST.map(c =>
+                '<button type="button" data-cat="' + c.id + '" class="btn btn-sm ' + (c.id === selectedExpCat ? 'btn-dark' : 'btn-soft') + '" onclick="selectExpCategory(\'' + c.id + '\')">' + escapeHTML(c.label) + '</button>'
+              ).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Amount (₹) *</label><input class="input" name="amount" type="number" min="1" step="any" required placeholder="150" style="font-size:16px;font-weight:800;" /></div>' +
+            '<div class="field"><label>Mode *</label><select class="select" name="mode"><option value="Cash">Cash (Cash Bag)</option><option value="Online">Online (Online Bag)</option></select></div>' +
+          '</div>' +
+          '<div class="field"><label>Date *</label><input class="input" name="date" type="date" required value="' + (defaultDate || todayISO()) + '" /></div>' +
+          '<div class="field"><label>Quick Tags</label><div class="row-wrap" id="exp-quick-tags">' +
+            getExpCat(selectedExpCat).tags.map(t => '<button type="button" class="chip" onclick="appendExpTag(\'' + t + '\')">+ ' + t + '</button>').join('') +
+          '</div></div>' +
+          '<div class="field"><label>Expense Notes *</label><input class="input" id="exp-note" name="notes" required placeholder="e.g., Petrol, Groceries, Borrowed Int., Chit, Gold..." /></div>' +
+          '<button type="submit" class="btn btn-rose-solid btn-full">Save Expense</button>' +
+        '</form>';
+      openSheet('Add Expense', body);
+    }
+
+    function selectExpCategory(catId) {
+      selectedExpCat = catId;
+      const inp = document.getElementById('exp-cat-input');
+      if (inp) inp.value = catId;
+      document.querySelectorAll('#exp-cat-pills button').forEach(btn => {
+        btn.className = 'btn btn-sm ' + (btn.getAttribute('data-cat') === catId ? 'btn-dark' : 'btn-soft');
+      });
+      const tagsBox = document.getElementById('exp-quick-tags');
+      if (tagsBox) {
+        tagsBox.innerHTML = getExpCat(catId).tags.map(t => '<button type="button" class="chip" onclick="appendExpTag(\'' + t + '\')">+ ' + t + '</button>').join('');
+      }
+    }
+
+    function appendExpTag(tag) {
+      const el = document.getElementById('exp-note');
+      if (!el) return;
+      el.value = el.value.trim() ? el.value.trim() + ', ' + tag : tag;
+      el.focus();
+    }
+
+    function handleSaveExpense(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const amount = Number(fd.get('amount')) || 0;
+      const mode = fd.get('mode') || 'Cash';
+      const category = fd.get('category') || 'daily';
+      const notes = String(fd.get('notes') || '').trim();
+      if (amount <= 0 || !notes) { showToast('Enter amount and notes.', 'error'); return; }
+      appData.expenses.unshift({
+        id: genId('exp'), date: fd.get('date') || todayISO(), amount, mode, category, notes,
+        createdAt: new Date().toISOString()
+      });
+      saveData(); closeModal(); renderApp();
+      showToast(getExpCat(category).short + ' Expense ' + formatINR(amount) + ' deducted from ' + mode + ' Bag.');
+    }
+
+    // Bag Entry Modal (Outside Money, Withdraw, Transfer)
+    function openBagModal(type) {
+      const titles = { outside_in: 'Add Outside Money to Bag', withdraw_out: 'Withdraw from Bag', transfer: 'Transfer Cash ↔ Online' };
+      const body =
+        '<form onsubmit="handleSaveBagEntry(event,\'' + type + '\')">' +
+          '<div class="field"><label>Amount (₹) *</label><input class="input" name="amount" type="number" min="1" step="any" required placeholder="2000" style="font-size:17px;font-weight:800;" /></div>' +
+          (type === 'transfer'
+            ? '<div class="field"><label>Direction *</label><select class="select" name="direction"><option value="cash_to_online">Cash Bag → Online Bag</option><option value="online_to_cash">Online Bag → Cash Bag</option></select></div>'
+            : '<div class="field"><label>Bag *</label><select class="select" name="mode"><option value="Cash">Cash Bag</option><option value="Online">Online Bag</option></select></div>') +
+          '<div class="field"><label>Date *</label><input class="input" name="date" type="date" required value="' + todayISO() + '" /></div>' +
+          '<div class="field"><label>Notes</label><input class="input" name="notes" placeholder="Reason / source..." /></div>' +
+          '<button type="submit" class="btn btn-primary btn-full">Save Entry</button>' +
+        '</form>';
+      openSheet(titles[type], body);
+    }
+
+    function handleSaveBagEntry(e, type) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const amount = Number(fd.get('amount')) || 0;
+      if (amount <= 0) { showToast('Enter amount > ₹0.', 'error'); return; }
+      appData.bagEntries.unshift({
+        id: genId('bag'), type, amount,
+        mode: fd.get('mode') || 'Cash',
+        direction: fd.get('direction') || 'cash_to_online',
+        date: fd.get('date') || todayISO(),
+        notes: String(fd.get('notes') || '').trim(),
+        createdAt: new Date().toISOString()
+      });
+      saveData(); closeModal(); renderApp();
+      showToast('Bag updated.');
+    }
+
+    // Opening Balance Modal
+    function openOpeningBalanceModal() {
+      const ob = appData.openingBalance || { cash: 0, online: 0 };
+      const body =
+        '<form onsubmit="handleSaveOpeningBal(event)">' +
+          '<div class="text-xs text-muted" style="margin-bottom:10px;">Set your initial Cash &amp; Online starting balance before your first week.</div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Initial Cash (₹)</label><input class="input" name="cash" type="number" step="any" value="' + (ob.cash || 0) + '" /></div>' +
+            '<div class="field"><label>Initial Online (₹)</label><input class="input" name="online" type="number" step="any" value="' + (ob.online || 0) + '" /></div>' +
+          '</div>' +
+          '<button type="submit" class="btn btn-primary btn-full">Save Opening Balance</button>' +
+        '</form>';
+      openSheet('Edit Initial Opening Balance', body);
+    }
+
+    function handleSaveOpeningBal(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      appData.openingBalance = { cash: Number(fd.get('cash')) || 0, online: Number(fd.get('online')) || 0 };
+      saveData(); closeModal(); renderApp();
+      showToast('Opening balance updated.');
+    }
+
+    // Loan Detail Drawer
+    function openLoanDetail(loanId) {
+      const loan = appData.loans.find(l => l.id === loanId);
+      if (!loan) return;
+      const m = getLoanMetrics(loan);
+      const custInfo = getCustomerLoansInfo(loan);
+      const hist = m.collections.length === 0
+        ? '<div class="empty-box">No collections yet.</div>'
+        : m.collections.map(c =>
+            '<div class="list-item">' +
+              '<div>' +
+                '<div class="font-extra text-sm">' + formatINR((c.cashAmount || 0) + (c.onlineAmount || 0)) +
+                  ' <span class="text-xs text-muted">(' +
+                    (c.cashAmount > 0 ? 'Cash ' + formatINR(c.cashAmount) : '') +
+                    (c.cashAmount > 0 && c.onlineAmount > 0 ? ' + ' : '') +
+                    (c.onlineAmount > 0 ? 'Online ' + formatINR(c.onlineAmount) : '') +
+                  ')</span></div>' +
+                '<div class="text-xs text-muted">' + formatDateFull(c.date) + (c.notes ? ' • ' + escapeHTML(c.notes) : '') + '</div>' +
+              '</div>' +
+              '<button class="btn btn-xs btn-rose" onclick="confirmDeleteCollection(\'' + c.id + '\',\'' + loan.id + '\')">Del</button>' +
+            '</div>'
+          ).join('');
+
+      const multiLoansHTML = custInfo.totalCount > 1
+        ? '<div class="card" style="margin-bottom:12px;background:#f0fdfa;border-color:#5eead4;padding:10px;">' +
+            '<div class="row-between" style="margin-bottom:6px;">' +
+              '<span class="text-xs font-extra" style="color:#115e59;">All Accounts for ' + escapeHTML(loan.customerName) + ' (' + custInfo.totalCount + ')</span>' +
+              '<span class="text-xs font-extra text-emerald">Combined Bal: ' + formatINR(custInfo.combinedBalance) + '</span>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:5px;">' +
+              custInfo.allLoans.map((al, idx) => {
+                const alm = getLoanMetrics(al);
+                const isCur = al.id === loan.id;
+                return '<div onclick="openLoanDetail(\'' + al.id + '\')" style="cursor:pointer;padding:7px 9px;border-radius:9px;background:' + (isCur ? '#ffffff' : 'rgba(255,255,255,0.65)') + ';border:1px solid ' + (isCur ? '#0d9488' : '#ccfbf1') + ';" class="row-between">' +
+                  '<div>' +
+                    '<span class="font-extra text-xs">A/C #' + (idx + 1) + (isCur ? ' (Current)' : '') + '</span> ' +
+                    dayBadge(al.collectionDay) +
+                    '<div class="text-xs text-muted">Loan ' + formatINR(alm.faceAmount) + ' &bull; ' + formatINR(alm.weeklyInstallment) + '/wk</div>' +
+                  '</div>' +
+                  '<div class="text-right font-extra text-xs">' + (alm.isSettled ? '<span class="text-emerald">Settled</span>' : formatINR(alm.balanceRemaining)) + '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>'
+        : '';
+
+      const body =
+        '<div class="dark-card row-between" style="margin-bottom:12px;">' +
+          '<div><div class="text-xs" style="color:#94a3b8;">Balance Remaining</div><div class="text-xl font-extra" style="color:#6ee7b7;">' + formatINR(m.balanceRemaining) + '</div></div>' +
+          '<div class="text-right"><div class="font-extra">Week ' + m.weeksPaid + ' / ' + m.weeks + '</div><div class="text-xs" style="color:#fde68a;">' + formatINR(m.weeklyInstallment) + ' / wk</div></div>' +
+        '</div>' +
+        '<div class="grid-2" style="margin-bottom:12px;">' +
+          '<div class="card"><div class="text-xs text-muted">Loan / Service / Given</div><div class="font-bold text-xs" style="margin-top:2px;">' + formatINR(m.faceAmount) + ' − ' + formatINR(m.deduction) + ' = ' + formatINR(m.amountGiven) + '</div></div>' +
+          '<div class="card"><div class="text-xs text-muted">Interest (20%) / Repay</div><div class="font-bold text-xs text-emerald" style="margin-top:2px;">+' + formatINR(m.interestTotal) + ' → ' + formatINR(m.totalRepayable) + '</div></div>' +
+        '</div>' +
+        (m.openingPaid > 0
+          ? '<div class="card" style="margin-bottom:12px;background:#f8fafc;border-color:#cbd5e1;padding:8px 10px;"><div class="row-between text-xs"><span class="font-bold text-muted">Pre-app Paid (From Notebook)</span><span class="font-extra text-emerald">' + formatINR(m.openingPaid) + '</span></div></div>'
+          : '') +
+        '<div class="grid-4" style="margin-bottom:12px;">' +
+          (!m.isSettled ? '<button class="btn btn-sm btn-primary" onclick="openCollectModal(\'' + loan.id + '\')">+ Collect</button>' : '<button class="btn btn-sm btn-indigo" onclick="reopenLoan(\'' + loan.id + '\')">Reopen</button>') +
+          '<button class="btn btn-sm btn-indigo" onclick="openAddAnotherLoanFor(\'' + loan.id + '\')">+ Add A/C</button>' +
+          '<button class="btn btn-sm btn-soft" onclick="openLoanModal(\'' + loan.id + '\')">Edit</button>' +
+          '<button class="btn btn-sm btn-rose" onclick="confirmDeleteLoan(\'' + loan.id + '\')">Delete</button>' +
+        '</div>' +
+        multiLoansHTML +
+        '<div class="section-title" style="margin-bottom:6px;">Collection History (' + m.collections.length + ')</div>' +
+        '<div class="card" style="padding:0;overflow:hidden;">' + hist + '</div>';
+
+      openSheet(escapeHTML(loan.customerName) + ' ' + dayBadge(loan.collectionDay) + ' ' + accountBadge(custInfo) + ' ' + oldBadge(loan), body);
+    }
+
+    function reopenLoan(id) {
+      const l = appData.loans.find(x => x.id === id);
+      if (l) { l.status = 'active'; saveData(); renderApp(); openLoanDetail(id); }
+    }
+
+    /* =========================================================================
+       13. DELETE & RESET CONFIRMATIONS
+       ========================================================================= */
+    function confirmDeleteLoan(id) {
+      const l = appData.loans.find(x => x.id === id);
+      if (!l) return;
+      showConfirm({
+        title: 'Delete Loan?', message: 'Delete ' + l.customerName + ' and all its collection records?',
+        confirmLabel: 'Delete', danger: true,
+        onConfirm: () => {
+          appData.loans = appData.loans.filter(x => x.id !== id);
+          appData.collections = appData.collections.filter(c => c.loanId !== id);
+          saveData(); closeModal(); renderApp(); showToast('Loan deleted.');
+        }
+      });
+    }
+
+    function confirmDeleteCollection(colId, loanId) {
+      showConfirm({
+        title: 'Delete Collection?', message: 'Remove this payment and update Bag & balance?',
+        confirmLabel: 'Delete', danger: true,
+        onConfirm: () => {
+          appData.collections = appData.collections.filter(c => c.id !== colId);
+          const l = appData.loans.find(x => x.id === loanId);
+          if (l && l.status === 'settled') l.status = 'active';
+          saveData(); renderApp(); openLoanDetail(loanId); showToast('Collection deleted.');
+        }
+      });
+    }
+
+    function confirmDeleteExpense(id) {
+      showConfirm({
+        title: 'Delete Expense?', message: 'Remove this expense and restore amount to Bag?',
+        confirmLabel: 'Delete', danger: true,
+        onConfirm: () => {
+          appData.expenses = appData.expenses.filter(e => e.id !== id);
+          saveData(); renderApp(); showToast('Expense deleted.');
+        }
+      });
+    }
+
+    function confirmDeleteBagEntry(id) {
+      showConfirm({
+        title: 'Delete Bag Entry?', message: 'Remove this manual Bag entry?',
+        confirmLabel: 'Delete', danger: true,
+        onConfirm: () => {
+          appData.bagEntries = appData.bagEntries.filter(b => b.id !== id);
+          saveData(); renderApp(); showToast('Bag entry deleted.');
+        }
+      });
+    }
+
+    function confirmLoadSample() {
+      showConfirm({
+        title: 'Load Sample Data?', message: 'Replace current data with Sun–Wed sample loans, Bag entries, and expenses?',
+        confirmLabel: 'Load Sample',
+        onConfirm: () => { appData = createSampleData(); saveData(); renderApp(); showToast('Sample data loaded.'); }
+      });
+    }
+
+    function confirmWipeAll() {
+      showConfirm({
+        title: 'Clear All Data?', message: 'Erase all loans, collections, expenses, and Bag entries on this device?',
+        confirmLabel: 'Clear All', danger: true,
+        onConfirm: () => {
+          appData = { openingBalance: { cash: 0, online: 0 }, loans: [], collections: [], expenses: [], bagEntries: [], isSampleData: false, updatedAt: new Date().toISOString() };
+          saveData(); renderApp(); showToast('All data cleared.');
+        }
+      });
+    }
+
+    /* =========================================================================
+       14. BACKUP, 3 CSV EXPORTS & LAZY GOOGLE DRIVE API SYNC
+       ========================================================================= */
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvEsc(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+
+    function downloadJSONBackup() {
+      const payload = { app: 'LendBookWeekly', version: 3, exportedAt: new Date().toISOString(), data: appData };
+      downloadFile(JSON.stringify(payload, null, 2), 'lendbook_weekly_backup_' + todayISO() + '.json', 'application/json');
+      appSettings.lastSyncedAt = new Date().toISOString(); saveSettings(); renderApp();
+      showToast('JSON backup downloaded!');
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const r = parsed.data && Array.isArray(parsed.data.loans) ? parsed.data : parsed;
+          if (!r || !Array.isArray(r.loans)) throw new Error('Invalid');
+          showConfirm({
+            title: 'Restore Backup?', message: 'Restore ' + r.loans.length + ' loans and ' + (r.collections || []).length + ' collections?',
+            confirmLabel: 'Restore',
+            onConfirm: () => {
+              appData = {
+                openingBalance: r.openingBalance && typeof r.openingBalance === 'object'
+                  ? { cash: Number(r.openingBalance.cash) || 0, online: Number(r.openingBalance.online) || 0 }
+                  : { cash: 0, online: 0 },
+                loans: r.loans, collections: r.collections || [],
+                expenses: r.expenses || [], bagEntries: r.bagEntries || [],
+                isSampleData: false, updatedAt: new Date().toISOString()
+              };
+              saveData(); renderApp(); showToast('Backup restored!');
+            }
+          });
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        } finally { event.target.value = ''; }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportWeeklySummaryCSV() {
+      const bag = buildBagLedger();
+      const weeks = getAllWeekStarts();
+      const hdr = ['Week', 'Opening Balance', 'Repayment (Total Col)', 'Interest', 'Service', 'Outside Money', 'Total IN', 'Loan Amt', 'Daily Exp', 'House Exp', 'Borrowed Interest', 'Chit Payment', 'Investment', 'Withdrawals', 'Total OUT', 'Closing Balance', 'Closing Cash', 'Closing Online'];
+      const rows = weeks.map(w => {
+        const ws = computeWeekStats(w, bag.ledger);
+        return [formatWeekRange(w), ws.openingBag.total, ws.totals.repayment, ws.totals.interest, ws.totals.service, ws.totalOutside, ws.totalIN, ws.totals.loanAmt, ws.totals.dailyExp, ws.totals.houseExp, ws.totals.borrowIntExp, ws.totals.chitExp, ws.totals.investExp, ws.totalWithdraw, ws.totalOUT, ws.tallyClosing, ws.closingBag.cash, ws.closingBag.online].map(csvEsc).join(',');
+      });
+      downloadFile([hdr.map(csvEsc).join(',')].concat(rows).join('\n'), 'lendbook_weekly_summary_' + todayISO() + '.csv', 'text/csv;charset=utf-8;');
+      showToast('Weekly Summary CSV exported!');
+    }
+
+    function exportLoansCSV() {
+      const hdr = ['Date', 'Day', 'Customer', 'Phone', 'Loan Amt', 'Interest', 'Service', 'Given', 'Mode', 'Repayable', 'Weeks', 'Weekly', 'Cash Col', 'Online Col', 'Balance', 'Status'];
+      const rows = appData.loans.map(l => {
+        const m = getLoanMetrics(l);
+        return [l.startDate, l.collectionDay, l.customerName, l.phone || '', m.faceAmount, m.interestTotal, m.deduction, m.amountGiven, l.givingMode, m.totalRepayable, m.weeks, m.weeklyInstallment, m.cashCollected, m.onlineCollected, m.balanceRemaining, m.isSettled ? 'Settled' : 'Active'].map(csvEsc).join(',');
+      });
+      downloadFile([hdr.map(csvEsc).join(',')].concat(rows).join('\n'), 'lendbook_loans_' + todayISO() + '.csv', 'text/csv;charset=utf-8;');
+      showToast('Loans CSV exported!');
+    }
+
+    function exportExpensesBagCSV() {
+      const bag = buildBagLedger();
+      const hdr = ['Date', 'Particulars', 'Notes', 'Cash Delta', 'Online Delta', 'Running Cash Bag', 'Running Online Bag'];
+      const rows = bag.ledger.map(r => [r.date, r.label, r.notes, r.cashDelta, r.onlineDelta, r.runningCash, r.runningOnline].map(csvEsc).join(','));
+      downloadFile([hdr.map(csvEsc).join(',')].concat(rows).join('\n'), 'lendbook_bag_expenses_' + todayISO() + '.csv', 'text/csv;charset=utf-8;');
+      showToast('Expenses & Bag CSV exported!');
+    }
+
+    function saveClientId(val) {
+      appSettings.googleClientId = String(val || '').trim();
+      saveSettings(); showToast('Client ID saved.', 'info');
+    }
+
+    function loadGISScript(cb) {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) { cb(); return; }
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.onload = cb;
+      s.onerror = function () { showToast('Could not load Google Sign-In (offline?).', 'error'); };
+      document.head.appendChild(s);
+    }
+
+    function connectGoogleDrive() {
+      const cid = (appSettings.googleClientId || '').trim();
+      if (!cid) { showToast('Enter your Google OAuth Client ID first.', 'error'); return; }
+      loadGISScript(function () {
+        driveTokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: cid, scope: DRIVE_SCOPE,
+          callback: function (res) {
+            if (res && res.access_token) { driveAccessToken = res.access_token; renderApp(); showToast('Connected to Google Drive!'); }
+            else showToast('Drive authorization cancelled.', 'error');
+          }
+        });
+        driveTokenClient.requestAccessToken({ prompt: 'consent' });
+      });
+    }
+
+    async function findDriveFile() {
+      const q = encodeURIComponent("name='" + DRIVE_FILENAME + "' and trashed=false");
+      const r = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)', {
+        headers: { Authorization: 'Bearer ' + driveAccessToken }
+      });
+      if (!r.ok) throw new Error('Search failed');
+      const j = await r.json();
+      return j.files && j.files[0] ? j.files[0].id : null;
+    }
+
+    async function pushToDrive() {
+      if (!driveAccessToken) { showToast('Connect Google Drive first.', 'info'); return; }
+      driveBusy = true; renderApp();
+      try {
+        const id = await findDriveFile();
+        const meta = { name: DRIVE_FILENAME, mimeType: 'application/json' };
+        const body = JSON.stringify({ app: 'LendBookWeekly', version: 3, data: appData }, null, 2);
+        const b = 'lb_w3_bound';
+        const multi = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--' + b + '--';
+        const url = id ? 'https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=multipart' : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+        const r = await fetch(url, { method: id ? 'PATCH' : 'POST', headers: { Authorization: 'Bearer ' + driveAccessToken, 'Content-Type': 'multipart/related; boundary=' + b }, body: multi });
+        if (!r.ok) throw new Error('Upload failed');
+        appSettings.lastSyncedAt = new Date().toISOString(); saveSettings();
+        showToast('Pushed to Google Drive!');
+      } catch (e) { showToast('Push failed. Reconnect Drive.', 'error'); }
+      finally { driveBusy = false; renderApp(); }
+    }
+
+    async function pullFromDrive() {
+      if (!driveAccessToken) { showToast('Connect Google Drive first.', 'info'); return; }
+      driveBusy = true; renderApp();
+      try {
+        const id = await findDriveFile();
+        if (!id) { showToast('No backup found on Drive yet.', 'info'); driveBusy = false; renderApp(); return; }
+        const r = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media', { headers: { Authorization: 'Bearer ' + driveAccessToken } });
+        if (!r.ok) throw new Error('Download failed');
+        const parsed = await r.json();
+        const remote = parsed.data && Array.isArray(parsed.data.loans) ? parsed.data : parsed;
+        showConfirm({
+          title: 'Pull from Drive?', message: 'Replace local data with ' + remote.loans.length + ' loans from Google Drive?',
+          confirmLabel: 'Pull & Replace',
+          onConfirm: () => {
+            appData = {
+              openingBalance: remote.openingBalance && typeof remote.openingBalance === 'object'
+                ? { cash: Number(remote.openingBalance.cash) || 0, online: Number(remote.openingBalance.online) || 0 }
+                : { cash: 0, online: 0 },
+              loans: remote.loans, collections: remote.collections || [],
+              expenses: remote.expenses || [], bagEntries: remote.bagEntries || [],
+              isSampleData: false, updatedAt: new Date().toISOString()
+            };
+            saveData(); appSettings.lastSyncedAt = new Date().toISOString(); saveSettings();
+            renderApp(); showToast('Pulled from Google Drive!');
+          }
+        });
+      } catch (e) { showToast('Pull failed. Reconnect Drive.', 'error'); }
+      finally { driveBusy = false; renderApp(); }
+    }
+
+    /* =========================================================================
+       15. STARTUP INITIALIZATION
+       ========================================================================= */
+    function initApp() {
+      loadState();
+      renderApp();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
